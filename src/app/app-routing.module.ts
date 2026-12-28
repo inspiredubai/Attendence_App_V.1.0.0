@@ -8,15 +8,18 @@ import { AttendanceDetailComponent } from './pages/attendance-detail/attendance-
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { LeaveEntryComponent } from './pages/leave-entry/leave-entry.component';
 import { PasswordChangeComponent } from './login/password-change/password-change.component';
+import { AuthGuard } from './services/auth.guard';
 
 const routes: Routes = [
    
   {
     path: 'home',
+    canActivate: [AuthGuard],
     loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
   },
   {
     path: 'message/:id',
+    canActivate: [AuthGuard],
     loadChildren: () => import('./view-message/view-message.module').then( m => m.ViewMessagePageModule)
   },
   {
@@ -25,6 +28,7 @@ const routes: Routes = [
   },
   {
     path: 'page',
+    canActivate: [AuthGuard],
     loadChildren: () => import('./pages/page.module').then(m => m.PageModule)
   },
   {
@@ -35,22 +39,27 @@ const routes: Routes = [
    
      {
       path: 'attendancesummary',
+      canActivate: [AuthGuard],
       component: AttendanceSummaryComponent
     },
       {
         path: 'Check-Out',
+        canActivate: [AuthGuard],
         component:  CheckoutComponent
       }
     ,  {
       path: 'smartpunch',
+      canActivate: [AuthGuard],
       component: SmartPunchComponent
     },
       {
         path: 'leaveentry',
+        canActivate: [AuthGuard],
         component:  LeaveEntryComponent
       },
       {
         path: 'attendancedetail',
+        canActivate: [AuthGuard],
         component:  AttendanceDetailComponent
       }
 

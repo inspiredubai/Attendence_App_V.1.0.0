@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -29,8 +29,9 @@ public attendancedatalistpost(data:any) {
 public Reportattendancedatal(data:any) {
   return this.httpClient.post<any>(this.baseUrl + 'Hr_AttendanceSheet/Report_AttendanceSheet',data)
 }
-public GetAlLeaveRequest() {
-  return this.httpClient.get<any>(this.baseUrl + 'LeaveData/GetAlLeaveRequest',)
+public GetAlLeaveRequest(userId: number | string) {
+  const params = new HttpParams().set('UserId', String(userId));
+  return this.httpClient.get<any>(this.baseUrl + 'LeaveData/GetAlLeaveRequestbyId', { params });
 }
 public InserLeaveRequest(data:any) {
   return this.httpClient.post<any>(this.baseUrl + 'LeaveData/InsertLeaveRequest',data)

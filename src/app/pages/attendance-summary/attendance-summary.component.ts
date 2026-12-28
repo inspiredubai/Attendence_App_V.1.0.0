@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { IonSelect, NavController } from '@ionic/angular';
 import { DataService } from 'src/app/services/data.service';
 import { ToastService } from 'src/app/services/toast.service';
+import { LoginService } from 'src/app/services/login.service';
 
 @Component({
   selector: 'app-attendance-summary',
@@ -22,7 +23,8 @@ export class AttendanceSummaryComponent implements OnInit {
   constructor(private navCtrl: NavController,
     private router: Router,
     private fb: UntypedFormBuilder,
-    private dataservice: DataService, private toastService: ToastService
+    private dataservice: DataService, private toastService: ToastService,
+    private apiLogin: LoginService
   ) { }
 
   openPopover(event: Event) {
@@ -40,8 +42,7 @@ export class AttendanceSummaryComponent implements OnInit {
   }
 
   logout() {
-    localStorage.clear();
-    sessionStorage.clear();
+    this.apiLogin.logout();
     this.router.navigate(['/login']);
   }
 

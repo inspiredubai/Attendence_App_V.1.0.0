@@ -6,6 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { DataService } from 'src/app/services/data.service';
 import * as L from 'leaflet';
 import { Router } from '@angular/router';
+import { LoginService } from 'src/app/services/login.service';
 
 @Component({
   selector: 'app-smart-punch',
@@ -83,7 +84,8 @@ export class SmartPunchComponent implements OnInit {
 
   constructor(
     private dataservice: DataService,
-    private router: Router,) { }
+    private router: Router,
+    private apiLogin: LoginService) { }
 
   openPopover(event: Event) {
     this.popoverEvent = event;
@@ -99,8 +101,7 @@ export class SmartPunchComponent implements OnInit {
   }
 
   logout() {
-    localStorage.clear();
-    sessionStorage.clear();
+    this.apiLogin.logout();
     this.router.navigate(['/login']);
   }
         goToChangePassword() {

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { IonModal } from '@ionic/angular';
 import { DataService } from 'src/app/services/data.service';
 import { ToastService } from 'src/app/services/toast.service';
+import { LoginService } from 'src/app/services/login.service';
 
 @Component({
   selector: 'app-leave-entry',
@@ -32,7 +33,8 @@ export class LeaveEntryComponent implements OnInit {
     private router: Router,
     private fb: UntypedFormBuilder,
     private dataservice: DataService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private apiLogin: LoginService
   ) { }
   openPopover(event: Event) {
     this.popoverEvent = event;
@@ -49,8 +51,7 @@ export class LeaveEntryComponent implements OnInit {
   }
 
   logout() {
-    localStorage.clear();
-    sessionStorage.clear();
+    this.apiLogin.logout();
     this.router.navigate(['/login']);
   }
   goToChangePassword() {
@@ -110,7 +111,14 @@ export class LeaveEntryComponent implements OnInit {
     })
   }
 GetAlLeaveRequest() {
-  this.dataservice.GetAlLeaveRequest().subscribe((res: any[]) => {
+  const userId = this.userDetails?.userId;
+  if (userId === null || userId === undefined || userId === '') {
+    this.leaves = [];
+    this.toastService.presentToastErrror('Unable to load leave requests because the user ID is unavailable.');
+    return;
+  }
+
+  this.dataservice.GetAlLeaveRequest(userId).subscribe((res: any[]) => {
     if (res && this.userDetails?.userId) {
       this.leaves = res.filter(item => item.leaveEmpid === this.userDetails.userId);
     } else {

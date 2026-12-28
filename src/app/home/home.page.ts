@@ -494,12 +494,13 @@
 // }
 
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavController, ToastController } from '@ionic/angular';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { DataService } from '../services/data.service';
 import { ToastService } from '../services/toast.service';
+import { LoginService } from '../services/login.service';
 import { Geolocation } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
 @Component({
@@ -508,7 +509,7 @@ import { Capacitor } from '@capacitor/core';
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
-export class HomePage {
+export class HomePage implements OnInit {
   center!: google.maps.LatLngLiteral;
   markerPosition!: google.maps.LatLngLiteral;
   popoverOpen = false;
@@ -523,11 +524,12 @@ export class HomePage {
     private navCtrl: NavController,
     private fb: UntypedFormBuilder,
     private dataservice: DataService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private apiLogin: LoginService
   ) { }
 
   async ngOnInit() {
-    this.userDetails = JSON.parse(localStorage.getItem('userDetails') || '{}');
+    this.userDetails = this.apiLogin.currentUser || {};
     this.attendanceFromGroup = this.fb.group({
       AttendanceID: [0, [Validators.required]],
       AttendanceEmpID: [this.userDetails.userId],
@@ -774,8 +776,7 @@ get cardItems() {
 
 
   logout() {
-    localStorage.clear();
-    sessionStorage.clear();
-    this.router.navigate(['/login']);
+    this.apiLogin.logout();
+    void this.router.navigate(['/login']);
   }
 }

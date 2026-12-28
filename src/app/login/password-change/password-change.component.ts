@@ -42,8 +42,7 @@ export class PasswordChangeComponent implements OnInit {
   }
 
   logout() {
-    localStorage.clear();
-    sessionStorage.clear();
+    this.apiLogin.logout();
     this.router.navigate(['/login']);
   }
   //     goToChangePassword() {

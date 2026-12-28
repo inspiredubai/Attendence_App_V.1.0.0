@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { LoginComponent } from './login.component';
 import { PasswordChangeComponent } from './password-change/password-change.component';
+import { AuthGuard } from '../services/auth.guard';
 
  
 const routes: Routes = [
@@ -11,6 +12,7 @@ const routes: Routes = [
   },
    {
       path: 'passwordchange',
+      canActivate: [AuthGuard],
       component: PasswordChangeComponent
     },
 ];

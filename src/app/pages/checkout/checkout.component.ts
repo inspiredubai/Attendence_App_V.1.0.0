@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { NavController } from '@ionic/angular';
 import { DataService } from 'src/app/services/data.service';
 import { ToastService } from 'src/app/services/toast.service';
+import { LoginService } from 'src/app/services/login.service';
 import { Geolocation } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
 @Component({
@@ -40,7 +41,8 @@ zoom = 15;
       this.closeDatePicker();
     }
     constructor(private navCtrl: NavController, private router: Router,private fb: UntypedFormBuilder,
-     private dataservice: DataService,private toastService: ToastService
+     private dataservice: DataService,private toastService: ToastService,
+     private apiLogin: LoginService
     ) {}
   
     openPopover(event: Event) {
@@ -58,10 +60,8 @@ zoom = 15;
     }
   
     logout() {
-       localStorage.clear();  
-      sessionStorage.clear();
-      
-       this.router.navigate(['/login']);  
+      this.apiLogin.logout();
+      this.router.navigate(['/login']);
     }
   
    ngOnInit() {
