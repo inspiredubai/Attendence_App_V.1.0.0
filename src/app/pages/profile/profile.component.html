@@ -1,0 +1,114 @@
+<ion-content [fullscreen]="true">
+  <div class="prof-page">
+    <header class="prof-header">
+      <h1 class="prof-page-title">Profile</h1>
+    </header>
+
+    <!-- Centered Identity Header -->
+    <section class="prof-identity">
+      <div class="prof-avatar-sq">
+        <img *ngIf="photoSrc && !imageFailed" [src]="photoSrc" [alt]="displayName" (error)="imageFailed = true" />
+        <span *ngIf="!photoSrc || imageFailed">{{ initials }}</span>
+      </div>
+
+      <h2 class="prof-name">{{ displayName }}</h2>
+
+      <div class="prof-badges">
+        <span class="prof-role-pill">{{ designation }}</span>
+        <span class="prof-id-text" *ngIf="staffId != null || currentUser?.userId != null">
+          ID · {{ staffId ?? currentUser?.userId }}
+        </span>
+      </div>
+    </section>
+
+    <!-- 2-Column Metadata Tiles -->
+    <section class="prof-meta-grid">
+      <div class="prof-meta-card">
+        <span class="prof-meta-label">USER ID</span>
+        <strong class="prof-meta-val">{{ currentUser?.userId ?? '—' }}</strong>
+      </div>
+      <div class="prof-meta-card">
+        <span class="prof-meta-label">STAFF ID</span>
+        <strong class="prof-meta-val">{{ staffId ?? '—' }}</strong>
+      </div>
+    </section>
+
+    <!-- Account Group -->
+    <section class="prof-section">
+      <h3 class="prof-section-title">Account</h3>
+
+      <div class="prof-group-card">
+        <div class="prof-row" *ngIf="userHandle">
+          <span class="prof-row-icon">
+            <ion-icon name="person-circle-outline"></ion-icon>
+          </span>
+          <div class="prof-row-body">
+            <span class="prof-row-label">USERNAME</span>
+            <strong class="prof-row-val">{{ userHandle }}</strong>
+          </div>
+          <button type="button" class="prof-copy-btn" (click)="copyValue(userHandle, 'Username')" aria-label="Copy username">
+            <ion-icon name="copy-outline"></ion-icon>
+          </button>
+        </div>
+
+        <button type="button" class="prof-row prof-row--btn" (click)="goToChangePassword()">
+          <span class="prof-row-icon">
+            <ion-icon name="key-outline"></ion-icon>
+          </span>
+          <div class="prof-row-body">
+            <strong class="prof-row-val">Change Password</strong>
+            <span class="prof-row-sub">Update your sign-in credentials</span>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="prof-row-chevron"></ion-icon>
+        </button>
+      </div>
+    </section>
+
+    <!-- Settings Group -->
+    <section class="prof-section">
+      <h3 class="prof-section-title">Settings</h3>
+
+      <div class="prof-group-card prof-appearance-card">
+        <div class="prof-appearance-head">
+          <span class="prof-row-icon">
+            <ion-icon name="moon-outline"></ion-icon>
+          </span>
+          <strong class="prof-row-val">Appearance</strong>
+        </div>
+
+        <div class="prof-segmented" role="group" aria-label="Appearance theme">
+          <button
+            type="button"
+            class="prof-seg-btn"
+            [class.is-active]="themeMode === 'system'"
+            (click)="setTheme('system')"
+          >
+            System
+          </button>
+          <button
+            type="button"
+            class="prof-seg-btn"
+            [class.is-active]="themeMode === 'light'"
+            (click)="setTheme('light')"
+          >
+            Light
+          </button>
+          <button
+            type="button"
+            class="prof-seg-btn"
+            [class.is-active]="themeMode === 'dark'"
+            (click)="setTheme('dark')"
+          >
+            Dark
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logout Action -->
+    <button type="button" class="prof-logout-btn" (click)="logout()">
+      <ion-icon name="log-out-outline"></ion-icon>
+      <span>Logout</span>
+    </button>
+  </div>
+</ion-content>

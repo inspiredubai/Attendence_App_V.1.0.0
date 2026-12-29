@@ -1,76 +1,89 @@
-// Mercury HRMS · Commercial Enterprise Design Tokens
-// Clean Navy, White, Light Grey & Subtle Blue Palette
+// Mercury HRMS · Modern Mobile Design Tokens (Blue Brand · Light & Dark Mode)
 // -----------------------------------------------------------------------------
 
 :root {
   --ion-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 
-  // Primary Navy & Accent Blue
-  --erp-navy-950: #0b1c30;
+  // Primary Blue Brand Scale (10% Accent)
+  --erp-navy-950: #0b192c;
   --erp-navy-900: #0f2744;
-  --erp-navy-800: #17385f;
-  --erp-navy-700: #1f4b7e;
+  --erp-navy-800: #173a66;
+  --erp-navy-700: #1d4ed8;
   --erp-navy-600: #2563eb;
+  --erp-navy-500: #3b82f6;
   --erp-navy-100: #dbeafe;
   --erp-navy-50: #eff6ff;
 
-  // Flat refined surfaces (minimal gradients for commercial HRMS feel)
-  --erp-navy-gradient: #0f2744;
-  --erp-accent-gradient: #2563eb;
+  // Brand Hero Gradient (Blue)
+  --erp-hero-gradient: linear-gradient(135deg, #163b6e 0%, #2563eb 100%);
+  --erp-hero-ring-accent: #f59e0b;
+  --erp-hero-ring-track: rgba(255, 255, 255, 0.22);
+  --erp-hero-pill-bg: rgba(255, 255, 255, 0.16);
+  --erp-hero-pill-border: rgba(255, 255, 255, 0.14);
 
-  // Neutrals & Light Grey Canvas
-  --erp-bg: #f3f5f8;
+  // Light Mode Surfaces (60% Neutral Base)
+  --erp-bg: #f4f7fb;
   --erp-surface: #ffffff;
-  --erp-surface-subtle: #f8fafc;
-  --erp-surface-hover: #f1f5f9;
-  --erp-border: #e2e7ef;
+  --erp-surface-subtle: #f1f5f9;
+  --erp-surface-hover: #e8eef6;
+  --erp-border: #e2e8f0;
   --erp-border-strong: #cbd5e1;
 
-  // Typography Ink
+  // Light Mode Ink (30% Complementary Text)
   --erp-text: #0f172a;
   --erp-text-secondary: #334155;
   --erp-text-muted: #64748b;
   --erp-text-light: #94a3b8;
 
-  // Semantic HRMS Status Colors
-  // Present / Approved -> Green
+  // Semantic Status Tokens
   --erp-success: #059669;
   --erp-success-dark: #047857;
   --erp-success-soft: #ecfdf5;
   --erp-success-border: #a7f3d0;
 
-  // Late / Check-Out / Pending -> Orange
   --erp-warning: #d97706;
   --erp-warning-dark: #b45309;
   --erp-warning-soft: #fff7ed;
   --erp-warning-border: #fed7aa;
 
-  // Absent / Rejected -> Red
   --erp-danger: #dc2626;
   --erp-danger-dark: #b91c1c;
   --erp-danger-soft: #fef2f2;
   --erp-danger-border: #fecaca;
 
-  // On Leave / Info -> Blue
   --erp-info: #2563eb;
   --erp-info-dark: #1d4ed8;
   --erp-info-soft: #eff6ff;
   --erp-info-border: #bfdbfe;
 
-  // Spacing & Radius
-  --erp-radius-xs: 6px;
-  --erp-radius-sm: 8px;
-  --erp-radius-md: 10px;
-  --erp-radius-lg: 12px;
-  --erp-radius-xl: 14px;
+  // Legacy gradient aliases
+  --erp-navy-gradient: linear-gradient(135deg, #163b6e 0%, #2563eb 100%);
+  --erp-accent-gradient: #2563eb;
+
+  // 8pt Grid Radii
+  --erp-radius-xs: 8px;
+  --erp-radius-sm: 12px;
+  --erp-radius-md: 16px;
+  --erp-radius-lg: 20px;
+  --erp-radius-xl: 24px;
   --erp-radius-pill: 999px;
 
-  // Subtle Commercial Shadows
+  // Soft Tinted Shadows
   --erp-shadow-xs: 0 1px 2px rgba(15, 39, 68, 0.04);
-  --erp-shadow-sm: 0 1px 3px rgba(15, 39, 68, 0.05), 0 2px 8px rgba(15, 39, 68, 0.03);
-  --erp-shadow-md: 0 4px 12px rgba(15, 39, 68, 0.07), 0 1px 3px rgba(15, 39, 68, 0.04);
-  --erp-shadow-lg: 0 16px 36px rgba(11, 28, 48, 0.14);
-  --erp-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  --erp-shadow-sm: 0 2px 8px rgba(15, 39, 68, 0.05), 0 1px 2px rgba(15, 39, 68, 0.03);
+  --erp-shadow-md: 0 8px 24px rgba(15, 39, 68, 0.08), 0 2px 6px rgba(15, 39, 68, 0.04);
+  --erp-shadow-hero: 0 12px 30px rgba(37, 99, 235, 0.24), 0 4px 12px rgba(15, 39, 68, 0.12);
+  --erp-shadow-lg: 0 16px 36px rgba(11, 28, 48, 0.16);
+  --erp-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  // Floating Bottom Nav Tokens
+  --erp-nav-bg: rgba(255, 255, 255, 0.94);
+  --erp-nav-border: rgba(226, 232, 240, 0.9);
+  --erp-nav-active-bg: rgba(37, 99, 235, 0.12);
+  --erp-nav-active-color: #1d4ed8;
+  --erp-nav-inactive-color: #64748b;
+  --erp-bottom-nav-height: 64px;
+  --erp-bottom-nav-offset: 12px;
 
   // Shell Layout
   --erp-sidebar-width: 260px;
@@ -78,19 +91,19 @@
   --erp-header-height: 60px;
 
   // Ionic Theme Tokens
-  --ion-color-primary: #0f2744;
-  --ion-color-primary-rgb: 15, 39, 68;
+  --ion-color-primary: #2563eb;
+  --ion-color-primary-rgb: 37, 99, 235;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #0d223c;
-  --ion-color-primary-tint: #273d57;
+  --ion-color-primary-shade: #1d4ed8;
+  --ion-color-primary-tint: #3b82f6;
 
-  --ion-color-secondary: #2563eb;
-  --ion-color-secondary-rgb: 37, 99, 235;
+  --ion-color-secondary: #163b6e;
+  --ion-color-secondary-rgb: 22, 59, 110;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #2157cf;
-  --ion-color-secondary-tint: #3b73ed;
+  --ion-color-secondary-shade: #12315c;
+  --ion-color-secondary-tint: #2d4f7d;
 
   --ion-color-tertiary: #1f4b7e;
   --ion-color-tertiary-rgb: 31, 75, 126;
@@ -120,12 +133,94 @@
   --ion-color-danger-shade: #c22121;
   --ion-color-danger-tint: #e03c3c;
 
-  // Legacy custom color variables kept for compatibility
-  --ion-color-custom-primary: #0f2744;
+  --ion-color-custom-primary: #2563eb;
   --ion-color-custom-success: #059669;
   --ion-color-custom-danger: #dc2626;
   --ion-color-custom-warning: #d97706;
 
-  --ion-background-color: #f3f5f8;
-  --ion-text-color: #0f172a;
+  --ion-background-color: var(--erp-bg);
+  --ion-text-color: var(--erp-text);
+  --ion-card-background: var(--erp-surface);
+  --ion-item-background: transparent;
+  --ion-toolbar-background: var(--erp-bg);
+  --ion-toolbar-color: var(--erp-text);
+}
+
+// ============================================================================
+// Dark Mode — Blue-Tinted Obsidian Palette
+// ============================================================================
+:root[data-theme='dark'],
+.dark-theme {
+  color-scheme: dark;
+
+  --erp-navy-950: #060b12;
+  --erp-navy-900: #f1f5f9;
+  --erp-navy-800: #e2e8f0;
+  --erp-navy-700: #93c5fd;
+  --erp-navy-600: #60a5fa;
+  --erp-navy-500: #3b82f6;
+  --erp-navy-100: rgba(59, 130, 246, 0.24);
+  --erp-navy-50: rgba(59, 130, 246, 0.14);
+
+  --erp-hero-gradient: linear-gradient(135deg, #12305c 0%, #1d4ed8 100%);
+  --erp-hero-ring-accent: #fbbf24;
+  --erp-hero-ring-track: rgba(255, 255, 255, 0.18);
+  --erp-hero-pill-bg: rgba(255, 255, 255, 0.12);
+  --erp-hero-pill-border: rgba(255, 255, 255, 0.12);
+
+  --erp-bg: #0b111b;
+  --erp-surface: #121b28;
+  --erp-surface-subtle: #182334;
+  --erp-surface-hover: #1f2d42;
+  --erp-border: #223045;
+  --erp-border-strong: #31445f;
+
+  --erp-text: #f1f5f9;
+  --erp-text-secondary: #cbd5e1;
+  --erp-text-muted: #8fa1b8;
+  --erp-text-light: #64748b;
+
+  --erp-success: #34d399;
+  --erp-success-dark: #10b981;
+  --erp-success-soft: rgba(16, 185, 129, 0.16);
+  --erp-success-border: rgba(52, 211, 153, 0.28);
+
+  --erp-warning: #fbbf24;
+  --erp-warning-dark: #f59e0b;
+  --erp-warning-soft: rgba(245, 158, 11, 0.16);
+  --erp-warning-border: rgba(251, 191, 36, 0.28);
+
+  --erp-danger: #f87171;
+  --erp-danger-dark: #ef4444;
+  --erp-danger-soft: rgba(239, 68, 68, 0.16);
+  --erp-danger-border: rgba(248, 113, 113, 0.28);
+
+  --erp-info: #60a5fa;
+  --erp-info-dark: #3b82f6;
+  --erp-info-soft: rgba(59, 130, 246, 0.16);
+  --erp-info-border: rgba(96, 165, 250, 0.28);
+
+  --erp-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --erp-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --erp-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+  --erp-shadow-hero: 0 12px 32px rgba(15, 23, 42, 0.55);
+  --erp-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
+
+  --erp-nav-bg: rgba(18, 27, 40, 0.94);
+  --erp-nav-border: rgba(34, 48, 69, 0.95);
+  --erp-nav-active-bg: rgba(59, 130, 246, 0.22);
+  --erp-nav-active-color: #93c5fd;
+  --erp-nav-inactive-color: #8fa1b8;
+
+  --ion-background-color: var(--erp-bg);
+  --ion-text-color: var(--erp-text);
+  --ion-card-background: var(--erp-surface);
+  --ion-toolbar-background: var(--erp-bg);
+  --ion-toolbar-color: var(--erp-text);
+  --ion-color-step-50: #121b28;
+  --ion-color-step-100: #182334;
+  --ion-color-step-150: #1f2d42;
+  --ion-color-step-200: #26364e;
+  --ion-color-step-250: #2f425d;
+  --ion-color-step-300: #384e6d;
 }

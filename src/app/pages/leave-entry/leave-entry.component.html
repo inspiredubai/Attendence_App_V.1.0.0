@@ -1,307 +1,294 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-
-    <ion-title>
-      <div class="erp-header-title-wrap">
-        <span class="erp-header-subtitle">INSPIRE</span>
-        <span class="erp-header-main-title">Leave Entry</span>
-      </div>
-    </ion-title>
-
-    <ion-buttons slot="end">
-      <ion-button class="erp-header-action-btn" (click)="setOpen(true)">
-        <ion-icon slot="start" name="list-outline"></ion-icon>
-        <span>List</span>
-      </ion-button>
-
-      <app-user-profile-menu></app-user-profile-menu>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content>
-  <div class="erp-page-container erp-page-container--medium">
-    <div class="erp-page-header">
-      <div>
-        <div class="erp-breadcrumb">
-          <span>HR Workspace</span>
-          <ion-icon name="chevron-forward-outline"></ion-icon>
-          <span>Leave Application</span>
-        </div>
-        <h1 class="erp-page-title">Leave Entry</h1>
-        <p class="erp-page-subtitle">Submit a new leave request and track approvals from HR.</p>
+<ion-content [fullscreen]="true">
+  <div class="apply-page" [formGroup]="leaveEntryFromGroup">
+    <!-- Clean Mobile Header -->
+    <header class="apply-header">
+      <div class="apply-title-wrap">
+        <h1 class="apply-title">Apply Leave</h1>
+        <p class="apply-subtitle">Submit a request for HR approval</p>
       </div>
 
-      <ion-button class="erp-btn erp-btn-secondary" (click)="setOpen(true)">
+      <button type="button" class="apply-history-btn" (click)="setOpen(true)" aria-label="View leave history">
         <ion-icon name="time-outline"></ion-icon>
-        <span>View Leave History</span>
-      </ion-button>
+      </button>
+    </header>
+
+    <!-- Leave Type Dropdown -->
+    <section class="apply-section">
+      <label class="apply-section-label" for="leave-type">LEAVE TYPE <span class="apply-req">*</span></label>
+      <div class="apply-input-card apply-select-card"
+        [class.is-invalid]="leaveEntryFromGroup.get('leaveType')?.invalid && leaveEntryFromGroup.get('leaveType')?.touched">
+        <ion-icon name="albums-outline"></ion-icon>
+        <ion-select
+          id="leave-type"
+          formControlName="leaveType"
+          interface="action-sheet"
+          justify="space-between"
+          placeholder="Select leave category"
+          class="apply-ion-select"
+        >
+          <ion-select-option *ngFor="let type of leavetypeList" [value]="type.value">
+            {{ type.label }}
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="apply-error"
+        *ngIf="leaveEntryFromGroup.get('leaveType')?.invalid && leaveEntryFromGroup.get('leaveType')?.touched">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>Please select a leave type.</span>
+      </div>
+    </section>
+
+    <!-- Side-by-side From / To Date Pickers -->
+    <section class="apply-date-grid">
+      <div class="apply-section">
+        <label class="apply-section-label" for="leave-from-date">FROM <span class="apply-req">*</span></label>
+        <div class="apply-input-card"
+          [class.is-invalid]="leaveEntryFromGroup.get('fromDate')?.invalid && leaveEntryFromGroup.get('fromDate')?.touched">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <input id="leave-from-date" type="date" formControlName="fromDate" class="apply-native-date" />
+        </div>
+      </div>
+
+      <div class="apply-section">
+        <label class="apply-section-label" for="leave-to-date">TO <span class="apply-req">*</span></label>
+        <div class="apply-input-card"
+          [class.is-invalid]="leaveEntryFromGroup.get('toDate')?.invalid && leaveEntryFromGroup.get('toDate')?.touched">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <input id="leave-to-date" type="date" formControlName="toDate" class="apply-native-date" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Duration Highlight Banner -->
+    <div class="apply-info-banner" *ngIf="requestedDaysPreview > 0">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <span>
+        <strong>{{ requestedDaysPreview }} day{{ requestedDaysPreview === 1 ? '' : 's' }}</strong>
+        <ng-container *ngIf="selectedLeaveTypeLabel"> · {{ selectedLeaveTypeLabel }}</ng-container>
+      </span>
     </div>
 
-    <div class="erp-card" [formGroup]="leaveEntryFromGroup">
-      <div class="erp-card-header">
-        <div class="erp-card-header-left">
-          <div class="erp-card-icon">
-            <ion-icon name="document-text-outline"></ion-icon>
-          </div>
-          <div>
-            <h2 class="erp-card-title">New Leave Request</h2>
-            <p class="erp-card-subtitle">Complete all required fields marked with an asterisk (*).</p>
-          </div>
-        </div>
-        <span class="erp-badge erp-badge-info erp-badge--no-dot" *ngIf="requestedDaysPreview > 0">
-          {{ requestedDaysPreview }} day{{ requestedDaysPreview === 1 ? '' : 's' }}
+    <!-- Reason Textarea -->
+    <section class="apply-section">
+      <label class="apply-section-label" for="leave-remarks">REASON <span class="apply-req">*</span></label>
+      <div class="apply-textarea-card"
+        [class.is-invalid]="leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
+        <textarea
+          id="leave-remarks"
+          formControlName="remarks"
+          rows="4"
+          maxlength="200"
+          class="apply-textarea"
+          placeholder="Tell your approvers why you need this leave"
+        ></textarea>
+      </div>
+      <div class="apply-meta-row">
+        <span class="apply-error"
+          *ngIf="leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>Reason is required.</span>
         </span>
+        <span class="apply-counter">{{ remarksLength }}/200</span>
       </div>
+    </section>
 
-      <div class="erp-card-body">
-        <div class="erp-form-grid">
-          <div class="erp-field">
-            <label class="erp-label" for="leave-from-date">
-              <ion-icon name="calendar-outline"></ion-icon>
-              <span>From Date <span class="erp-required">*</span></span>
-            </label>
-            <ion-item lines="none" class="erp-input-box"
-              [class.is-invalid]="leaveEntryFromGroup.get('fromDate')?.invalid && leaveEntryFromGroup.get('fromDate')?.touched">
-              <ion-input id="leave-from-date" type="date" formControlName="fromDate"></ion-input>
-            </ion-item>
-            <div class="erp-error-msg"
-              *ngIf="leaveEntryFromGroup.get('fromDate')?.invalid && leaveEntryFromGroup.get('fromDate')?.touched">
-              <ion-icon name="alert-circle-outline"></ion-icon>
-              <span>Start date is required.</span>
-            </div>
-          </div>
+    <!-- Thumb-zone Primary Action -->
+    <div class="apply-actions">
+      <button
+        type="button"
+        class="apply-submit-btn"
+        [disabled]="leaveEntryFromGroup.invalid"
+        (click)="submit()"
+      >
+        Submit leave request
+      </button>
 
-          <div class="erp-field">
-            <label class="erp-label" for="leave-to-date">
-              <ion-icon name="calendar-outline"></ion-icon>
-              <span>To Date <span class="erp-required">*</span></span>
-            </label>
-            <ion-item lines="none" class="erp-input-box"
-              [class.is-invalid]="leaveEntryFromGroup.get('toDate')?.invalid && leaveEntryFromGroup.get('toDate')?.touched">
-              <ion-input id="leave-to-date" type="date" formControlName="toDate"></ion-input>
-            </ion-item>
-            <div class="erp-error-msg"
-              *ngIf="leaveEntryFromGroup.get('toDate')?.invalid && leaveEntryFromGroup.get('toDate')?.touched">
-              <ion-icon name="alert-circle-outline"></ion-icon>
-              <span>End date is required.</span>
-            </div>
-          </div>
-
-          <div class="erp-field erp-field--full">
-            <label class="erp-label" for="leave-type">
-              <ion-icon name="albums-outline"></ion-icon>
-              <span>Leave Type <span class="erp-required">*</span></span>
-            </label>
-            <ion-item lines="none" class="erp-input-box"
-              [class.is-invalid]="leaveEntryFromGroup.get('leaveType')?.invalid && leaveEntryFromGroup.get('leaveType')?.touched">
-              <ion-select id="leave-type" formControlName="leaveType" interface="alert"
-                placeholder="Select leave category">
-                <ion-select-option *ngFor="let type of leavetypeList" [value]="type.value">
-                  {{ type.label }}
-                </ion-select-option>
-              </ion-select>
-            </ion-item>
-            <div class="erp-error-msg"
-              *ngIf="leaveEntryFromGroup.get('leaveType')?.invalid && leaveEntryFromGroup.get('leaveType')?.touched">
-              <ion-icon name="alert-circle-outline"></ion-icon>
-              <span>Please select a leave type.</span>
-            </div>
-          </div>
-
-          <div class="erp-field erp-field--full">
-            <label class="erp-label" for="leave-remarks">
-              <ion-icon name="chatbox-ellipses-outline"></ion-icon>
-              <span>Remarks / Reason <span class="erp-required">*</span></span>
-            </label>
-            <ion-item lines="none" class="erp-input-box"
-              [class.is-invalid]="leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
-              <ion-input id="leave-remarks" type="text" formControlName="remarks"
-                placeholder="Provide a brief reason for your leave request"></ion-input>
-            </ion-item>
-            <div class="erp-error-msg"
-              *ngIf="leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
-              <ion-icon name="alert-circle-outline"></ion-icon>
-              <span>Remarks are required.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="erp-card-footer">
-        <ion-button class="erp-btn erp-btn-secondary" (click)="setOpen(true)">
-          <ion-icon name="list-outline"></ion-icon>
-          <span>My Requests</span>
-        </ion-button>
-        <ion-button class="erp-btn erp-btn-primary" [disabled]="leaveEntryFromGroup.invalid" (click)="submit()">
-          <ion-icon name="paper-plane-outline"></ion-icon>
-          <span>Submit Request</span>
-        </ion-button>
-      </div>
+      <button type="button" class="apply-secondary-btn" (click)="setOpen(true)">
+        <ion-icon name="list-outline"></ion-icon>
+        <span>View Leave History</span>
+      </button>
     </div>
   </div>
 </ion-content>
 
 <!-- Leave History Modal -->
-<ion-modal class="erp-modal" [isOpen]="isModalOpen" (didDismiss)="isModalOpen = false">
+<ion-modal class="erp-modal hist-modal" [isOpen]="isModalOpen" (didDismiss)="isModalOpen = false">
   <ng-template>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>
-          <div class="erp-header-title-wrap">
-            <span class="erp-header-subtitle">Leave Management</span>
-            <span class="erp-header-main-title">Leave Entry History</span>
-          </div>
-        </ion-title>
-        <ion-buttons slot="end">
-          <ion-button fill="clear" (click)="setOpen(false)">
-            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
+    <ion-header class="hist-modal-header">
+      <div class="hist-topbar">
+        <div>
+          <h2 class="hist-title">Leave History</h2>
+          <p class="hist-subtitle">{{ leaveList.length }} total request{{ leaveList.length === 1 ? '' : 's' }}</p>
+        </div>
+        <button type="button" class="apply-history-btn" (click)="setOpen(false)" aria-label="Close leave history">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
     </ion-header>
 
     <ion-content>
-      <div class="leave-modal-stats">
-        <div class="mini-stat">
-          <span class="mini-stat-num">{{ leaveList.length }}</span>
-          <span class="mini-stat-lbl">Total</span>
+      <div class="hist-shell">
+        <!-- 4-Card Summary Strip -->
+        <div class="hist-stats">
+          <div class="hist-stat">
+            <strong>{{ leaveList.length }}</strong>
+            <span>Total</span>
+          </div>
+          <div class="hist-stat is-success">
+            <strong>{{ approvedCount }}</strong>
+            <span>Approved</span>
+          </div>
+          <div class="hist-stat is-warning">
+            <strong>{{ pendingCount }}</strong>
+            <span>Pending</span>
+          </div>
+          <div class="hist-stat is-danger">
+            <strong>{{ rejectedCount }}</strong>
+            <span>Rejected</span>
+          </div>
         </div>
-        <div class="mini-stat mini-stat--success">
-          <span class="mini-stat-num">{{ approvedCount }}</span>
-          <span class="mini-stat-lbl">Approved</span>
-        </div>
-        <div class="mini-stat mini-stat--warning">
-          <span class="mini-stat-num">{{ pendingCount }}</span>
-          <span class="mini-stat-lbl">Pending</span>
-        </div>
-        <div class="mini-stat mini-stat--danger">
-          <span class="mini-stat-num">{{ rejectedCount }}</span>
-          <span class="mini-stat-lbl">Rejected</span>
-        </div>
-      </div>
 
-      <div class="erp-table-toolbar">
-        <div class="erp-search-box">
-          <ion-icon name="search-outline"></ion-icon>
-          <input type="text" [(ngModel)]="leaveSearch" (ngModelChange)="page = 1"
-            placeholder="Search leave type, date, or status..." />
+        <!-- Search & Filter Controls -->
+        <div class="hist-controls">
+          <div class="hist-search">
+            <ion-icon name="search-outline"></ion-icon>
+            <input
+              type="text"
+              [(ngModel)]="leaveSearch"
+              (ngModelChange)="page = 1"
+              placeholder="Search by type, date, or status"
+            />
+          </div>
+
+          <div class="hist-filters" role="group" aria-label="Filter by status">
+            <button type="button" class="hist-chip" [class.is-active]="statusFilter === 'all'"
+              (click)="statusFilter = 'all'; page = 1">All</button>
+            <button type="button" class="hist-chip" [class.is-active]="statusFilter === '0'"
+              (click)="statusFilter = '0'; page = 1">Pending</button>
+            <button type="button" class="hist-chip" [class.is-active]="statusFilter === '1'"
+              (click)="statusFilter = '1'; page = 1">Approved</button>
+            <button type="button" class="hist-chip" [class.is-active]="statusFilter === '2'"
+              (click)="statusFilter = '2'; page = 1">Rejected</button>
+          </div>
         </div>
-        <div class="erp-filter-pills">
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === 'all'"
-            (click)="statusFilter = 'all'; page = 1">All</button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === '0'"
-            (click)="statusFilter = '0'; page = 1">Pending</button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === '1'"
-            (click)="statusFilter = '1'; page = 1">Approved</button>
-          <button type="button" class="erp-filter-pill" [class.active]="statusFilter === '2'"
-            (click)="statusFilter = '2'; page = 1">Rejected</button>
+
+        <!-- Loading -->
+        <div class="leave-loading" *ngIf="isLoadingList">
+          <ion-spinner name="crescent" color="primary"></ion-spinner>
+          <p>Loading leave requests...</p>
         </div>
-      </div>
 
-      <div class="leave-loading" *ngIf="isLoadingList">
-        <ion-spinner name="crescent" color="primary"></ion-spinner>
-        <p>Loading leave requests...</p>
-      </div>
-
-      <div class="erp-table-wrap" *ngIf="!isLoadingList && filteredLeaves.length > 0">
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th class="sortable" (click)="toggleSort('leaveDataFrom')">
-                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'leaveDataFrom'">
-                  From
-                  <ion-icon
-                    [name]="sortKey === 'leaveDataFrom' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
-                </span>
-              </th>
-              <th class="sortable" (click)="toggleSort('leaveDataTo')">
-                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'leaveDataTo'">
-                  To
-                  <ion-icon
-                    [name]="sortKey === 'leaveDataTo' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
-                </span>
-              </th>
-              <th class="sortable" (click)="toggleSort('leaveDataType')">
-                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'leaveDataType'">
-                  Type
-                  <ion-icon
-                    [name]="sortKey === 'leaveDataType' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
-                </span>
-              </th>
-              <th class="sortable" (click)="toggleSort('status')">
-                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'status'">
-                  Status
-                  <ion-icon
-                    [name]="sortKey === 'status' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
-                </span>
-              </th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let leave of pagedLeaves; index as i">
-              <td class="erp-table-cell-mono">{{ pageStart + i }}</td>
-              <td>{{ leave.leaveDataFrom | date: 'MMM d, y' }}</td>
-              <td>{{ leave.leaveDataTo | date: 'MMM d, y' }}</td>
-              <td>
-                <span class="leave-type-text">{{ getleaveTypeById(leave.leaveDataType) }}</span>
-              </td>
-              <td>
-                <span class="erp-badge"
-                  [ngClass]="leave.status == 1 ? 'erp-badge-success' : (leave.status == 2 ? 'erp-badge-danger' : 'erp-badge-warning')">
-                  {{ leave.status == 1 ? 'Approved' : (leave.status == 2 ? 'Rejected' : 'Pending') }}
-                </span>
-              </td>
-              <td>
-                <button *ngIf="leave.status == 0" type="button" class="erp-icon-btn-danger"
-                  (click)="onDelete(leave.leavDataId)" title="Delete this record">
-                  <ion-icon name="trash-outline"></ion-icon>
-                  <span>Delete</span>
-                </button>
-                <span *ngIf="leave.status != 0" class="no-action">—</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="erp-pagination" *ngIf="!isLoadingList && filteredLeaves.length > 0">
-        <span>Showing {{ pageStart }}–{{ pageEnd }} of {{ filteredLeaves.length }} request(s)</span>
-        <div class="erp-pagination-controls">
-          <select class="erp-page-select" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
-            <option [ngValue]="5">5 / page</option>
-            <option [ngValue]="10">10 / page</option>
-            <option [ngValue]="20">20 / page</option>
-            <option [ngValue]="50">50 / page</option>
-          </select>
-          <button type="button" class="erp-page-btn" [disabled]="page <= 1" (click)="changePage(-1)">
-            <ion-icon name="chevron-back-outline"></ion-icon> Prev
-          </button>
-          <span>{{ page }} / {{ totalPages }}</span>
-          <button type="button" class="erp-page-btn" [disabled]="page >= totalPages" (click)="changePage(1)">
-            Next <ion-icon name="chevron-forward-outline"></ion-icon>
-          </button>
+        <!-- Desktop / Web Table View -->
+        <div class="desktop-only-table hist-table-wrap" *ngIf="!isLoadingList && filteredLeaves.length > 0">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="sortable" (click)="toggleSort('leaveDataType')">Type</th>
+                <th class="sortable" (click)="toggleSort('leaveDataFrom')">From</th>
+                <th class="sortable" (click)="toggleSort('leaveDataTo')">To</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th class="sortable" (click)="toggleSort('status')">Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let leave of pagedLeaves; index as i">
+                <td class="erp-table-cell-mono">{{ pageStart + i }}</td>
+                <td class="hist-td-bold">{{ getleaveTypeById(leave.leaveDataType) }}</td>
+                <td>{{ leave.leaveDataFrom | date: 'MMM d, y' }}</td>
+                <td>{{ leave.leaveDataTo | date: 'MMM d, y' }}</td>
+                <td><span class="hist-days-pill">{{ leave.leaveDays || 1 }}d</span></td>
+                <td class="hist-td-reason">{{ leave.remarks || '—' }}</td>
+                <td>
+                  <span
+                    class="mob-status-pill"
+                    [ngClass]="leave.status == 1 ? 'is-approved' : (leave.status == 2 ? 'is-rejected' : 'is-pending')"
+                  >
+                    {{ leave.status == 1 ? 'Approved' : (leave.status == 2 ? 'Rejected' : 'Pending') }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    *ngIf="leave.status == 0"
+                    type="button"
+                    class="hist-delete-btn"
+                    (click)="onDelete(leave.leavDataId)"
+                  >
+                    <ion-icon name="trash-outline"></ion-icon>
+                    <span>Delete</span>
+                  </button>
+                  <span *ngIf="leave.status != 0" class="hist-muted">—</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
 
-      <div class="erp-empty-state" *ngIf="!isLoadingList && filteredLeaves.length === 0">
-        <ion-icon name="folder-open-outline"></ion-icon>
-        <h4>No leave requests found</h4>
-        <p>Submitted requests matching your filter will appear here.</p>
+        <!-- Mobile Card View -->
+        <div class="mobile-only-cards hist-card-list" *ngIf="!isLoadingList && filteredLeaves.length > 0">
+          <article class="hist-item" *ngFor="let leave of pagedLeaves">
+            <div class="hist-item-head">
+              <div class="hist-item-title-wrap">
+                <h3 class="hist-item-type">{{ getleaveTypeById(leave.leaveDataType) }}</h3>
+                <span class="hist-days-pill">{{ leave.leaveDays || 1 }}d</span>
+              </div>
+              <span
+                class="mob-status-pill"
+                [ngClass]="leave.status == 1 ? 'is-approved' : (leave.status == 2 ? 'is-rejected' : 'is-pending')"
+              >
+                {{ leave.status == 1 ? 'Approved' : (leave.status == 2 ? 'Rejected' : 'Pending') }}
+              </span>
+            </div>
+
+            <div class="hist-item-dates">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>
+                {{ leave.leaveDataFrom | date: 'MMM d, y' }}
+                <ng-container *ngIf="(leave.leaveDataFrom | date: 'yyyy-MM-dd') !== (leave.leaveDataTo | date: 'yyyy-MM-dd')">
+                  &nbsp;–&nbsp;{{ leave.leaveDataTo | date: 'MMM d, y' }}
+                </ng-container>
+              </span>
+            </div>
+
+            <p class="hist-item-reason" *ngIf="leave.remarks">{{ leave.remarks }}</p>
+
+            <div class="hist-item-foot" *ngIf="leave.status == 0">
+              <button
+                type="button"
+                class="hist-delete-btn"
+                (click)="onDelete(leave.leavDataId)"
+              >
+                <ion-icon name="trash-outline"></ion-icon>
+                <span>Delete request</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Empty State -->
+        <div class="mob-empty" *ngIf="!isLoadingList && filteredLeaves.length === 0">
+          <ion-icon name="calendar-clear-outline"></ion-icon>
+          <h4>No leave requests found</h4>
+          <p>Requests matching your search or filter will appear here.</p>
+        </div>
+
+        <!-- Clean Mobile Pagination -->
+        <div class="hist-pager" *ngIf="!isLoadingList && totalPages > 1">
+          <span class="hist-pager-info">{{ pageStart }}–{{ pageEnd }} of {{ filteredLeaves.length }}</span>
+          <div class="hist-pager-btns">
+            <button type="button" class="hist-pager-btn" [disabled]="page <= 1" (click)="changePage(-1)" aria-label="Previous page">
+              <ion-icon name="chevron-back-outline"></ion-icon>
+            </button>
+            <span class="hist-pager-num">{{ page }} / {{ totalPages }}</span>
+            <button type="button" class="hist-pager-btn" [disabled]="page >= totalPages" (click)="changePage(1)" aria-label="Next page">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
       </div>
     </ion-content>
-
-    <div class="erp-modal-footer">
-      <span class="modal-count">{{ filteredLeaves.length }} request(s)</span>
-      <ion-button class="erp-btn erp-btn-secondary" (click)="setOpen(false)">
-        Close
-      </ion-button>
-    </div>
   </ng-template>
 </ion-modal>

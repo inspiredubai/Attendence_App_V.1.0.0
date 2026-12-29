@@ -915,8 +915,8 @@ get cardItems() {
   }
 
   loadDashboardStats(): void {
-    const userId = this.userDetails?.userId;
-    if (userId === null || userId === undefined || userId === '') {
+    const staffId = this.userDetails?.staff_id || this.userDetails?.userId;
+    if (staffId === null || staffId === undefined || staffId === '') {
       this.leaveRecords = [];
       this.buildLeaveTypeBars();
       this.statsLoading = false;
@@ -941,11 +941,9 @@ get cardItems() {
       }
     });
 
-    this.dataservice.GetAlLeaveRequest(userId).subscribe({
+    this.dataservice.GetEmployeeLeaves(staffId).subscribe({
       next: (res: any[]) => {
-        this.leaveRecords = Array.isArray(res)
-          ? res.filter(item => String(item?.leaveEmpid) === String(userId))
-          : [];
+        this.leaveRecords = Array.isArray(res) ? res : [];
         this.buildLeaveTypeBars();
         this.statsLoading = false;
       },
@@ -1024,10 +1022,10 @@ get cardItems() {
     const rej = this.rejectedLeaves;
     const total = app + pen + rej;
     if (total === 0) {
-      return 'conic-gradient(#e2e7ef 0% 100%)';
+      return 'conic-gradient(rgba(255, 255, 255, 0.22) 0% 100%)';
     }
     const pApp = (app / total) * 100;
     const pPen = pApp + (pen / total) * 100;
-    return `conic-gradient(#059669 0% ${pApp}%, #d97706 ${pApp}% ${pPen}%, #dc2626 ${pPen}% 100%)`;
+    return `conic-gradient(#fbbf24 0% ${pApp}%, #93c5fd ${pApp}% ${pPen}%, #f87171 ${pPen}% 100%)`;
   }
 }

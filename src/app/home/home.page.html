@@ -1,268 +1,192 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-
-    <ion-title>
-      <div class="erp-header-title-wrap">
-        <span class="erp-header-subtitle">INSPIRE · Leave Portal</span>
-        <span class="erp-header-main-title">Dashboard</span>
+<ion-content [fullscreen]="true">
+  <div class="mob-page">
+    <!-- Top Greeting Header -->
+    <header class="mob-top-header">
+      <div class="mob-user-row">
+        <div class="mob-avatar-sq">
+          <img *ngIf="photoSrc && !imageFailed" [src]="photoSrc" [alt]="displayName" (error)="imageFailed = true" />
+          <span *ngIf="!photoSrc || imageFailed">{{ userInitials }}</span>
+        </div>
+        <div class="mob-greeting-wrap">
+          <span class="mob-greeting">{{ greeting }}</span>
+          <h1 class="mob-user-name">{{ displayName }}</h1>
+        </div>
       </div>
-    </ion-title>
 
-    <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="loadDashboardStats()" title="Refresh leave summary">
-        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-      </ion-button>
+      <button type="button" class="mob-icon-btn" (click)="loadDashboardStats()" aria-label="Refresh dashboard">
+        <ion-icon name="refresh-outline" [class.is-spinning]="statsLoading"></ion-icon>
+      </button>
+    </header>
 
-      <app-user-profile-menu></app-user-profile-menu>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+    <!-- Blue Hero Summary Card with Circular Progress Ring -->
+    <section class="mob-hero-card">
+      <div class="mob-hero-glow"></div>
 
-<ion-content>
-  <div class="erp-page-container">
-    <!-- Welcome Hero Banner -->
-    <section class="erp-hero">
-      <div class="erp-hero-inner">
-        <div class="erp-hero-profile">
-          <div class="erp-avatar-circle erp-avatar-circle--hero">
-            <img *ngIf="photoSrc && !imageFailed" [src]="photoSrc" [alt]="displayName" (error)="imageFailed = true" />
-            <span *ngIf="!photoSrc || imageFailed">{{ userInitials }}</span>
-          </div>
-
-          <div>
-            <span class="erp-hero-kicker">
-              <ion-icon name="briefcase-outline"></ion-icon>
-              {{ displayRole }}<span *ngIf="userHandle"> · &#64;{{ userHandle }}</span> · ID {{ userDetails?.userId ||
-              '—' }}
-            </span>
-            <h1 class="erp-hero-title">{{ greeting }}, {{ displayName }}</h1>
-            <p class="erp-hero-desc">
-              Review your leave requests, track approval status, and submit new applications from your personal
-              dashboard.
-            </p>
+      <div class="mob-hero-top">
+        <div class="mob-hero-copy">
+          <span class="mob-hero-kicker">TODAY · {{ liveDate | uppercase }}</span>
+          <h2 class="mob-hero-title">Leave Overview</h2>
+          <div class="mob-hero-chip">
+            <span>{{ approvedLeaves }} approved · {{ totalLeaveDays }}d total</span>
           </div>
         </div>
 
-        <div class="erp-hero-clock">
-          <div class="erp-hero-time">{{ liveTime || '--:--:--' }}</div>
-          <div class="erp-hero-date">{{ liveDate }}</div>
+        <div class="mob-ring" [style.background]="donutBackground">
+          <div class="mob-ring-inner">
+            <strong class="mob-ring-val">{{ statsLoading ? '…' : leaveApprovalRate + '%' }}</strong>
+            <span class="mob-ring-sub">approved</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mob-hero-stats">
+        <div class="mob-hero-stat-box">
+          <span class="mob-hero-stat-label">Pending</span>
+          <strong class="mob-hero-stat-value">{{ statsLoading ? '…' : pendingLeaves }}</strong>
+        </div>
+        <div class="mob-hero-stat-box">
+          <span class="mob-hero-stat-label">Rejected</span>
+          <strong class="mob-hero-stat-value">{{ statsLoading ? '…' : rejectedLeaves }}</strong>
         </div>
       </div>
     </section>
 
-    <!-- 4-Card Leave KPI Overview (Logged-In User Only) -->
-    <section class="erp-stat-grid">
-      <div class="erp-stat-card">
-        <div class="erp-stat-icon erp-stat-icon--info">
-          <ion-icon name="document-text-outline"></ion-icon>
-        </div>
-        <div class="erp-stat-meta">
-          <div class="erp-stat-label">Total Requests</div>
-          <div class="erp-stat-value">{{ statsLoading ? '…' : leaveRecords.length }}</div>
-          <div class="erp-stat-note">{{ totalLeaveDays }} total day(s)</div>
-        </div>
+    <!-- Featured Quick Action Row -->
+    <button type="button" class="mob-link-card" (click)="onleaveEntry()">
+      <span class="mob-link-icon">
+        <ion-icon name="calendar-outline"></ion-icon>
+      </span>
+      <span class="mob-link-text">
+        <span class="mob-link-title">Apply for leave</span>
+        <span class="mob-link-sub">Submit a new request &amp; track approvals</span>
+      </span>
+      <ion-icon name="chevron-forward-outline" class="mob-link-chevron"></ion-icon>
+    </button>
+
+    <!-- 2x2 Summary KPI Grid -->
+    <section class="mob-section">
+      <div class="mob-section-head">
+        <h3 class="mob-section-title">Summary</h3>
+        <span class="mob-section-meta">{{ displayRole }}</span>
       </div>
 
-      <div class="erp-stat-card">
-        <div class="erp-stat-icon erp-stat-icon--success">
-          <ion-icon name="checkmark-circle-outline"></ion-icon>
-        </div>
-        <div class="erp-stat-meta">
-          <div class="erp-stat-label">Approved Leaves</div>
-          <div class="erp-stat-value">{{ statsLoading ? '…' : approvedLeaves }}</div>
-          <div class="erp-stat-note">{{ leaveApprovalRate }}% approval rate</div>
-        </div>
-      </div>
-
-      <div class="erp-stat-card">
-        <div class="erp-stat-icon erp-stat-icon--warning">
-          <ion-icon name="hourglass-outline"></ion-icon>
-        </div>
-        <div class="erp-stat-meta">
-          <div class="erp-stat-label">Pending Leaves</div>
-          <div class="erp-stat-value">{{ statsLoading ? '…' : pendingLeaves }}</div>
-          <div class="erp-stat-note">Awaiting HR review</div>
-        </div>
-      </div>
-
-      <div class="erp-stat-card">
-        <div class="erp-stat-icon erp-stat-icon--danger">
-          <ion-icon name="close-circle-outline"></ion-icon>
-        </div>
-        <div class="erp-stat-meta">
-          <div class="erp-stat-label">Rejected Leaves</div>
-          <div class="erp-stat-value">{{ statsLoading ? '…' : rejectedLeaves }}</div>
-          <div class="erp-stat-note">Not approved</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Leave Analytics Row -->
-    <section class="dash-analytics-grid">
-      <div class="erp-card">
-        <div class="erp-card-header">
-          <div class="erp-card-header-left">
-            <div class="erp-card-icon">
-              <ion-icon name="bar-chart-outline"></ion-icon>
-            </div>
-            <div>
-              <h2 class="erp-card-title">Leaves by Category</h2>
-              <p class="erp-card-subtitle">Your submitted leave requests grouped by leave type</p>
-            </div>
+      <div class="mob-kpi-grid">
+        <div class="mob-kpi-card">
+          <div class="mob-kpi-head">
+            <ion-icon name="document-text-outline" class="kpi-blue"></ion-icon>
+            <span>REQUESTS</span>
           </div>
-          <button type="button" class="link-btn" (click)="onleaveEntry()">Apply Leave</button>
+          <strong class="mob-kpi-val">{{ statsLoading ? '…' : leaveRecords.length }}</strong>
         </div>
 
-        <div class="erp-card-body">
-          <div class="dash-loading-box" *ngIf="statsLoading">
-            <ion-spinner name="crescent" color="primary"></ion-spinner>
-            <span>Loading leave breakdown…</span>
+        <div class="mob-kpi-card">
+          <div class="mob-kpi-head">
+            <ion-icon name="time-outline" class="kpi-amber"></ion-icon>
+            <span>TOTAL DAYS</span>
           </div>
-
-          <div class="type-bars" *ngIf="!statsLoading && leaveTypeBars.length > 0">
-            <div class="type-bar-row" *ngFor="let item of leaveTypeBars">
-              <div class="type-bar-head">
-                <span>{{ item.label }}</span>
-                <strong>{{ item.count }}</strong>
-              </div>
-              <div class="type-bar-track">
-                <div class="type-bar-fill" [style.width.%]="item.pct"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="erp-empty-state" *ngIf="!statsLoading && leaveTypeBars.length === 0" style="padding: 28px 16px;">
-            <ion-icon name="albums-outline"></ion-icon>
-            <h4>No leave requests yet</h4>
-            <p>Submit a leave application to view category statistics here.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="erp-card">
-        <div class="erp-card-header">
-          <div class="erp-card-header-left">
-            <div class="erp-card-icon">
-              <ion-icon name="pie-chart-outline"></ion-icon>
-            </div>
-            <div>
-              <h2 class="erp-card-title">Leave Status Breakdown</h2>
-              <p class="erp-card-subtitle">Approved vs pending vs rejected requests</p>
-            </div>
-          </div>
+          <strong class="mob-kpi-val">{{ statsLoading ? '…' : totalLeaveDays }}d</strong>
         </div>
 
-        <div class="erp-card-body donut-body">
-          <div class="donut-ring" [style.background]="donutBackground">
-            <div class="donut-hole">
-              <strong>{{ leaveApprovalRate }}%</strong>
-              <span>Approved</span>
-            </div>
+        <div class="mob-kpi-card">
+          <div class="mob-kpi-head">
+            <ion-icon name="checkmark-circle-outline" class="kpi-green"></ion-icon>
+            <span>APPROVED</span>
           </div>
+          <strong class="mob-kpi-val">{{ statsLoading ? '…' : approvedLeaves }}</strong>
+        </div>
 
-          <div class="donut-legend">
-            <div class="donut-row">
-              <span><i class="dot dot--in"></i> Approved</span>
-              <strong>{{ approvedLeaves }}</strong>
-            </div>
-            <div class="donut-row">
-              <span><i class="dot dot--out"></i> Pending</span>
-              <strong>{{ pendingLeaves }}</strong>
-            </div>
-            <div class="donut-row">
-              <span><i class="dot dot--rej"></i> Rejected</span>
-              <strong>{{ rejectedLeaves }}</strong>
-            </div>
-            <div class="donut-row">
-              <span><i class="dot dot--leave"></i> Total Days</span>
-              <strong>{{ totalLeaveDays }}</strong>
-            </div>
+        <div class="mob-kpi-card">
+          <div class="mob-kpi-head">
+            <ion-icon name="hourglass-outline" class="kpi-red"></ion-icon>
+            <span>PENDING</span>
           </div>
+          <strong class="mob-kpi-val">{{ statsLoading ? '…' : pendingLeaves }}</strong>
         </div>
       </div>
     </section>
 
-    <!-- Bottom Row: Recent Leave Requests + Quick Actions -->
-    <section class="dash-lower-grid">
-      <div class="erp-card">
-        <div class="erp-card-header">
-          <div class="erp-card-header-left">
-            <div class="erp-card-icon">
-              <ion-icon name="list-outline"></ion-icon>
+    <!-- Recent Leave Requests -->
+    <section class="mob-section">
+      <div class="mob-section-head">
+        <h3 class="mob-section-title">Recent requests</h3>
+        <button type="button" class="mob-section-link" (click)="onleaveEntry()">View all</button>
+      </div>
+
+      <div class="mob-loading" *ngIf="statsLoading">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <span>Loading your leave records…</span>
+      </div>
+
+      <!-- Desktop / Web Table View -->
+      <div class="desktop-only-table hist-table-wrap" *ngIf="!statsLoading && recentLeaves.length > 0">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Days</th>
+              <th>Reason</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let leave of recentLeaves">
+              <td class="hist-td-bold">{{ getLeaveTypeLabel(leave?.leaveDataType) }}</td>
+              <td>{{ leave?.leaveDataFrom | date: 'MMM d, y' }}</td>
+              <td>{{ leave?.leaveDataTo | date: 'MMM d, y' }}</td>
+              <td><span class="hist-days-pill">{{ leave?.leaveDays || 1 }}d</span></td>
+              <td class="hist-td-reason">{{ leave?.remarks || '—' }}</td>
+              <td>
+                <span
+                  class="mob-status-pill"
+                  [ngClass]="leave?.status == 1 ? 'is-approved' : (leave?.status == 2 ? 'is-rejected' : 'is-pending')"
+                >
+                  {{ leave?.status == 1 ? 'Approved' : (leave?.status == 2 ? 'Rejected' : 'Pending') }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View -->
+      <div class="mobile-only-cards mob-recent-list" *ngIf="!statsLoading && recentLeaves.length > 0">
+        <div class="mob-recent-card" *ngFor="let leave of recentLeaves">
+          <div class="mob-recent-date">
+            <strong>{{ leave?.leaveDataFrom | date: 'dd' }}</strong>
+            <span>{{ leave?.leaveDataFrom | date: 'EEE' | uppercase }}</span>
+          </div>
+
+          <div class="mob-recent-body">
+            <div class="mob-recent-top">
+              <span class="mob-recent-type">{{ getLeaveTypeLabel(leave?.leaveDataType) }}</span>
+              <span
+                class="mob-status-pill"
+                [ngClass]="leave?.status == 1 ? 'is-approved' : (leave?.status == 2 ? 'is-rejected' : 'is-pending')"
+              >
+                {{ leave?.status == 1 ? 'Approved' : (leave?.status == 2 ? 'Rejected' : 'Pending') }}
+              </span>
             </div>
-            <div>
-              <h2 class="erp-card-title">My Recent Leave Requests</h2>
-              <p class="erp-card-subtitle">Showing latest leave entries for {{ displayName }}</p>
+
+            <div class="mob-date-chips">
+              <div class="mob-date-chip mob-date-chip--from">
+                <span class="chip-lbl">FROM</span>
+                <strong>{{ leave?.leaveDataFrom | date: 'MMM d' }}</strong>
+              </div>
+              <div class="mob-date-chip mob-date-chip--to">
+                <span class="chip-lbl">TO</span>
+                <strong>{{ leave?.leaveDataTo | date: 'MMM d' }}</strong>
+              </div>
             </div>
           </div>
-          <button type="button" class="link-btn" (click)="onleaveEntry()">View All</button>
-        </div>
-
-        <div class="erp-table-wrap" *ngIf="!statsLoading && recentLeaves.length > 0">
-          <table class="erp-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let leave of recentLeaves">
-                <td class="erp-table-cell-mono">{{ getLeaveTypeLabel(leave?.leaveDataType) }}</td>
-                <td>{{ leave?.leaveDataFrom | date: 'MMM d, y' }}</td>
-                <td>{{ leave?.leaveDataTo | date: 'MMM d, y' }}</td>
-                <td>
-                  <span class="erp-badge"
-                    [ngClass]="leave?.status == 1 ? 'erp-badge-success' : (leave?.status == 2 ? 'erp-badge-danger' : 'erp-badge-warning')">
-                    {{ leave?.status == 1 ? 'Approved' : (leave?.status == 2 ? 'Rejected' : 'Pending') }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="erp-empty-state" *ngIf="!statsLoading && recentLeaves.length === 0" style="padding: 32px 16px;">
-          <ion-icon name="folder-open-outline"></ion-icon>
-          <h4>No leave requests found</h4>
-          <p>Click Leave Entry to submit your first leave request.</p>
         </div>
       </div>
 
-      <div class="erp-card">
-        <div class="erp-card-header">
-          <div class="erp-card-header-left">
-            <div class="erp-card-icon">
-              <ion-icon name="apps-outline"></ion-icon>
-            </div>
-            <div>
-              <h2 class="erp-card-title">Quick Actions</h2>
-              <p class="erp-card-subtitle">Available modules for your account</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="erp-card-body">
-          <div class="dash-action-grid">
-            <button type="button" class="dash-action-card" *ngFor="let item of cardItems"
-              [ngClass]="[getCardTone(item.label), item.disabled ? 'is-disabled' : '']" [disabled]="item.disabled"
-              (click)="item.action()">
-              <div class="dash-action-icon">
-                <ion-icon [name]="item.icon"></ion-icon>
-              </div>
-              <div class="dash-action-meta">
-                <div class="dash-action-title">{{ item.label }}</div>
-                <div class="dash-action-desc">{{ getCardSubtitle(item.label) }}</div>
-              </div>
-              <ion-icon name="chevron-forward-outline" class="dash-action-arrow"></ion-icon>
-            </button>
-          </div>
-        </div>
+      <div class="mob-empty" *ngIf="!statsLoading && recentLeaves.length === 0">
+        <ion-icon name="calendar-clear-outline"></ion-icon>
+        <h4>No leave requests yet</h4>
+        <p>Tap "Apply for leave" above to submit your first request.</p>
       </div>
     </section>
   </div>

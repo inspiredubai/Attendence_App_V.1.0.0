@@ -96,9 +96,11 @@ export class LeaveEntryComponent implements OnInit {
     const rejoiningDateValue = this.getDateString(rejoiningDate);
     const today = this.getTodayDateString();
 
+    const staffId = this.userDetails?.staff_id || this.userDetails?.userId;
+
     const payload = {
       lappCode: null,
-      staffId: this.userDetails.userId,
+      staffId: staffId,
       leavetypeId: this.leaveEntryFromGroup.get('leaveType')?.value,
       appLeaveFrom: `${fromDateValue}T00:00:00`,
       appLeaveTo: `${toDateValue}T00:00:00`,
@@ -131,25 +133,24 @@ export class LeaveEntryComponent implements OnInit {
     })
   }
 GetAlLeaveRequest() {
-  const userId = this.userDetails?.userId;
-  if (userId === null || userId === undefined || userId === '') {
+  const staffId = this.userDetails?.staff_id || this.userDetails?.userId;
+  if (staffId === null || staffId === undefined || staffId === '') {
     this.leaves = [];
-    this.toastService.presentToastErrror('Unable to load leave requests because the user ID is unavailable.');
+    this.toastService.presentToastErrror('Unable to load leave requests because the employee ID is unavailable.');
     return;
   }
 
   this.isLoadingList = true;
-  this.dataservice.GetAlLeaveRequest(userId).subscribe((res: any[]) => {
-    this.isLoadingList = false;
-    if (res && this.userDetails?.userId) {
-      this.leaves = res.filter(item => String(item?.leaveEmpid) === String(this.userDetails.userId));
-    } else {
+  this.dataservice.GetEmployeeLeaves(staffId).subscribe({
+    next: (res: any[]) => {
+      this.isLoadingList = false;
+      this.leaves = Array.isArray(res) ? res : [];
+    },
+    error: (error) => {
+      this.isLoadingList = false;
       this.leaves = [];
-      console.warn('No userDetails or response data found.');
+      console.error('Error fetching leave requests:', error);
     }
-  }, error => {
-    this.isLoadingList = false;
-    console.error('Error fetching leave requests:', error);
   });
 }
   GetAllHrLeaveType() {
@@ -276,5 +277,22 @@ GetAlLeaveRequest() {
     if (!fromVal || !toVal) return 0;
     const diff = Math.abs(new Date(toVal).getTime() - new Date(fromVal).getTime());
     return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
+  }
+
+  selectLeaveType(value: any): void {
+    const ctrl = this.leaveEntryFromGroup?.get('leaveType');
+    ctrl?.setValue(value);
+    ctrl?.markAsTouched();
+  }
+
+  get selectedLeaveTypeLabel(): string {
+    const val = this.leaveEntryFromGroup?.get('leaveType')?.value;
+    if (val === null || val === undefined || val === '') return '';
+    return this.getleaveTypeById(val);
+  }
+
+  get remarksLength(): number {
+    const val = this.leaveEntryFromGroup?.get('remarks')?.value;
+    return val ? String(val).length : 0;
   }
 }

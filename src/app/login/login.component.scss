@@ -18,9 +18,9 @@
 .login-card {
   width: 100%;
   max-width: 430px;
-  background: #fff;
+  background: var(--erp-surface);
   border: 1px solid var(--erp-border);
-  border-radius: 18px;
+  border-radius: 22px;
   padding: 32px;
   box-shadow: var(--erp-shadow-md);
 }
@@ -35,7 +35,7 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 800;
-    color: var(--erp-navy-900);
+    color: var(--erp-text);
     letter-spacing: -0.02em;
   }
   p {
@@ -64,8 +64,9 @@
   color: var(--erp-text-secondary);
   cursor: pointer;
   ion-checkbox {
-    --checkbox-background-checked: var(--erp-navy-900);
-    --border-color-checked: var(--erp-navy-900);
+    --checkbox-background-checked: var(--erp-navy-600);
+    --border-color-checked: var(--erp-navy-600);
+    --border-color: var(--erp-border-strong);
     --border-radius: 5px;
     margin: 0;
   }
@@ -74,6 +75,14 @@
 .login-submit-btn {
   margin-top: 22px;
   min-height: 48px;
+  --background: var(--erp-hero-gradient);
+  --color: #ffffff;
+  --border-radius: 14px;
+  font-weight: 700;
+}
+
+.login-submit-btn[disabled] {
+  opacity: 0.55;
 }
 
 .btn-spinner {
@@ -86,13 +95,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 22px;
   padding-top: 16px;
   border-top: 1px solid var(--erp-border);
   font-size: 0.78rem;
   color: var(--erp-text-muted);
   text-align: center;
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 900px) {
@@ -101,19 +114,19 @@
   }
   .login-form-panel {
     padding: 28px 16px;
-    background: linear-gradient(180deg, #0f294a 0%, #163a6b 34%, var(--erp-bg) 34%);
+    background: linear-gradient(180deg, #163b6e 0%, #1d4ed8 34%, var(--erp-bg) 34%);
   }
   .login-card {
     padding: 26px 22px;
-    border-radius: 16px;
+    border-radius: 22px;
   }
   .mobile-badge {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: var(--erp-navy-50);
-    color: var(--erp-navy-900);
-    border: 1px solid var(--erp-navy-100);
+    background: var(--erp-info-soft);
+    color: var(--erp-info);
+    border: 1px solid var(--erp-info-border);
     padding: 5px 11px;
     border-radius: 999px;
     font-size: 0.76rem;

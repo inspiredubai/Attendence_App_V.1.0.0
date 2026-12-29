@@ -8,6 +8,7 @@ import { AttendanceDetailComponent } from './pages/attendance-detail/attendance-
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { LeaveEntryComponent } from './pages/leave-entry/leave-entry.component';
 import { PasswordChangeComponent } from './login/password-change/password-change.component';
+import { ProfileComponent } from './pages/profile/profile.component';
 import { AuthGuard } from './services/auth.guard';
 
 const routes: Routes = [
@@ -61,6 +62,11 @@ const routes: Routes = [
         path: 'attendancedetail',
         canActivate: [AuthGuard],
         component:  AttendanceDetailComponent
+      },
+      {
+        path: 'profile',
+        canActivate: [AuthGuard],
+        component: ProfileComponent
       }
 
 ];

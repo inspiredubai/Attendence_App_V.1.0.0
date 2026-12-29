@@ -3,3 +3,82 @@
   width: 100%;
   height: 100%;
 }
+
+ion-app.has-bottom-nav > ion-router-outlet {
+  bottom: calc(var(--erp-bottom-nav-height, 64px) + var(--erp-bottom-nav-offset, 12px) + 8px + env(safe-area-inset-bottom, 0px));
+}
+
+.erp-bottom-nav-shell {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: 0 16px calc(var(--erp-bottom-nav-offset, 12px) + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.erp-bottom-nav {
+  pointer-events: auto;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: var(--erp-bottom-nav-height, 64px);
+  padding: 8px 10px;
+  border-radius: var(--erp-radius-pill, 999px);
+  background: var(--erp-nav-bg);
+  border: 1px solid var(--erp-nav-border);
+  box-shadow: var(--erp-shadow-md);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.erp-bottom-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 44px;
+  text-decoration: none;
+  color: var(--erp-nav-inactive-color);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease;
+}
+
+.erp-bottom-nav-item:active {
+  transform: scale(0.95);
+}
+
+.erp-bottom-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--erp-radius-pill, 999px);
+  background: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
+}
+
+.erp-bottom-nav-pill ion-icon {
+  font-size: 1.32rem;
+}
+
+.erp-bottom-nav-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.erp-bottom-nav-item.active {
+  color: var(--erp-nav-active-color);
+}
+
+.erp-bottom-nav-item.active .erp-bottom-nav-pill {
+  padding: 0 18px;
+  background: var(--erp-nav-active-bg);
+}
