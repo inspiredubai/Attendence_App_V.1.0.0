@@ -1,162 +1,128 @@
 <ion-header>
-      <div class="mydiv"  style=" height: 45px; background-color: #015796;"></div>
   <ion-toolbar>
     <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
 
-    <ion-title>Inspire</ion-title>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
+    <ion-title>
+      <div class="erp-header-title-wrap">
+        <span class="erp-header-subtitle">Mercury Payment Services</span>
+        <span class="erp-header-main-title">Check-In Details</span>
+      </div>
+    </ion-title>
+
     <ion-buttons slot="end">
-      <ion-button fill="clear">
-        <ion-icon slot="icon-only" name="color-palette-outline"></ion-icon>
-      </ion-button>
-      <ion-button fill="clear">
-        <ion-icon slot="icon-only" name="home-outline"></ion-icon>
-      </ion-button>
-      <ion-button fill="clear" (click)="openPopover($event)">
-        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
-      </ion-button>
-      <ion-popover [isOpen]="popoverOpen" [event]="popoverEvent" (ionPopoverDidDismiss)="popoverOpen = false">
-        <ng-template>
-          <ion-list>
-            <ion-item (click)="selectOption('profile')">Profile</ion-item>
-            <ion-item (click)="selectOption('settings')">Settings</ion-item>
-            <ion-item (click)="selectOption('logout')">Logout</ion-item>
-          </ion-list>
-        </ng-template>
-      </ion-popover>
-
-
-
+      <app-user-profile-menu></app-user-profile-menu>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<!-- <ion-toolbar>
-  <ion-buttons slot="start">
-    <ion-button style="--background: var(--ion-color-custom-primary);">
-      <ion-icon name="add-outline"></ion-icon> New
-    </ion-button>
-    <ion-button style="--background: var(--ion-color-custom-success);" (click)="saveform()">
-      <ion-icon name="save-outline"></ion-icon> Save
-    </ion-button>
-    <ion-button style="--background: var(--ion-color-custom-primary);">
-      <ion-icon name="reload-outline" (click)="datashow()"></ion-icon> Update
-    </ion-button>
-    <ion-button style="--background: var(--ion-color-custom-danger);">
-      <ion-icon name="trash-outline"></ion-icon> Delete
-    </ion-button>
-     <ion-button style="--background: var(--ion-color-custom-warning);">
-      <ion-icon name="exit-outline"></ion-icon> Exit
-    </ion-button> 
-  </ion-buttons>
-</ion-toolbar> -->
 
 <ion-content [formGroup]="attendanceFromGroup">
-  <ion-card no-margin>
-    <ion-card-header>
-      <ion-card-title><b>Check-In </b></ion-card-title>
-    </ion-card-header>
-    <ion-grid fixed>
-      <ion-row>
-        <!-- <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">Punch Date</ion-label>
-            <ion-input
-              readonly
-              formControlName='PunchDate'
-              [value]="formattedDate"
-              (click)="openDatePicker()"
-              placeholder="Select Date">
-              <ion-icon name="calendar-outline" slot="end" (click)="openDatePicker()"></ion-icon>
-            </ion-input>
-          </ion-item>
-        
-           <ion-modal [isOpen]="showPicker" (ionModalDidDismiss)="closeDatePicker()">
-            <ng-template>
-              <ion-datetime
-              formControlName='PunchDate'
-                presentation="date"
-                (ionChange)="onDateChange($event)"
-                show-default-buttons="true">
-              </ion-datetime>
-            </ng-template>
-          </ion-modal>
-        </ion-col>
-         -->
-        
-        <!-- <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">CheckOut</ion-label>
-            <ion-input type="text" formControlName='CheckOut'></ion-input>
-          </ion-item>
-        </ion-col> -->
-      </ion-row>
-    </ion-grid>
-    <ion-grid fixed>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">Latitude</ion-label>
-            <ion-input type="text" readonly formControlName='Latitude'></ion-input>
-          </ion-item>
-        </ion-col>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">Longitude</ion-label>
-            <ion-input type="text" readonly formControlName='Longitude'></ion-input>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-    <ion-grid fixed>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">Location Name</ion-label>
-            <ion-input type="text" formControlName='LocationName'></ion-input>
-          </ion-item>
-        </ion-col>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">Image File</ion-label>
-            <ion-input type="file" formControlName='ImageFile' (change)="onSelectFile($event)"></ion-input>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-    <ion-grid fixed>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label position="floating">Remarks</ion-label>
-            <ion-input type="text" formControlName='Remarks'></ion-input>
-          </ion-item>
-        </ion-col>
-         
-      </ion-row>
-    </ion-grid>
-    <ion-grid fixed>
-      <ion-row class="ion-align-items-center ion-justify-content-start">
-        <ion-col size="6" size-md="3">
-          <ion-item lines="none">
-            <ion-checkbox slot="start" formControlName="Active"></ion-checkbox>
-            <ion-label>Active</ion-label>
-          </ion-item>
-        </ion-col>
-    
-        <!-- <ion-col size="6" size-md="3">
-          <ion-item lines="none">
-            <ion-checkbox slot="start" formControlName="PunchMode"></ion-checkbox>
-            <ion-label>PunchMode</ion-label>
-          </ion-item>
-        </ion-col> -->
-      </ion-row>
-    </ion-grid> 
-    <ion-button expand="block" style="--background: var(--ion-color-custom-success);" (click)="saveform()">
-      <ion-icon name="save-outline"></ion-icon> Save
-    </ion-button>   
-  </ion-card>
+  <div class="erp-page-container erp-page-container--medium">
+    <div class="erp-page-header">
+      <div>
+        <div class="erp-breadcrumb">
+          <span>Punch Entries</span>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+          <span>Check-In</span>
+        </div>
+        <h1 class="erp-page-title">Check-In Entry</h1>
+        <p class="erp-page-subtitle">Verify your captured GPS coordinates and submit check-in details.</p>
+      </div>
+      <span class="erp-badge erp-badge-success">Arrival Punch</span>
+    </div>
+
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <div class="erp-card-header-left">
+          <div class="erp-card-icon erp-card-icon--success">
+            <ion-icon name="log-in-outline"></ion-icon>
+          </div>
+          <div>
+            <h2 class="erp-card-title">Check-In Form</h2>
+            <p class="erp-card-subtitle">Coordinates are populated automatically from your GPS or Smart Punch map.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="erp-card-body">
+        <div class="erp-form-grid">
+          <div class="erp-field">
+            <label class="erp-label" for="ci-lat">
+              <ion-icon name="compass-outline"></ion-icon>
+              <span>Latitude <span class="erp-required">*</span></span>
+            </label>
+            <ion-item lines="none" class="erp-input-box is-readonly">
+              <ion-input id="ci-lat" type="text" readonly formControlName="Latitude" placeholder="Acquiring..."></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="erp-field">
+            <label class="erp-label" for="ci-lng">
+              <ion-icon name="navigate-outline"></ion-icon>
+              <span>Longitude <span class="erp-required">*</span></span>
+            </label>
+            <ion-item lines="none" class="erp-input-box is-readonly">
+              <ion-input id="ci-lng" type="text" readonly formControlName="Longitude" placeholder="Acquiring..."></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="erp-field erp-field--full">
+            <label class="erp-label" for="ci-loc">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>Location Name</span>
+            </label>
+            <ion-item lines="none" class="erp-input-box">
+              <ion-input id="ci-loc" type="text" formControlName="LocationName" placeholder="Detected street address or site name"></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="erp-field">
+            <label class="erp-label" for="ci-remarks">
+              <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+              <span>Remarks</span>
+            </label>
+            <ion-item lines="none" class="erp-input-box">
+              <ion-input id="ci-remarks" type="text" formControlName="Remarks" placeholder="Optional shift note or comment"></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="erp-field">
+            <label class="erp-label" for="ci-file">
+              <ion-icon name="camera-outline"></ion-icon>
+              <span>Image File</span>
+            </label>
+            <ion-item lines="none" class="erp-input-box">
+              <ion-input id="ci-file" type="file" formControlName="ImageFile" (change)="onSelectFile($event)"></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="erp-field erp-field--full" *ngIf="url">
+            <div class="preview-strip">
+              <img [src]="url" alt="Selected attachment preview" />
+              <div>
+                <div class="preview-title">Attachment Ready</div>
+                <div class="preview-sub">Image loaded and attached to this check-in entry.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="erp-field erp-field--full">
+            <label class="erp-checkbox-card">
+              <ion-checkbox formControlName="Active"></ion-checkbox>
+              <span>Active Entry</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="erp-card-footer">
+        <ion-button class="erp-btn erp-btn-success" (click)="saveform()">
+          <ion-icon name="save-outline"></ion-icon>
+          <span>Save Check-In</span>
+        </ion-button>
+      </div>
+    </div>
+  </div>
 </ion-content>

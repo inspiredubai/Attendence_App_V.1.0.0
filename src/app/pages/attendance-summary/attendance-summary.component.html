@@ -1,206 +1,350 @@
 <ion-header>
-      <div class="mydiv"  style=" height: 45px; background-color: #015796;"></div>
   <ion-toolbar>
     <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
 
-    <ion-title>Mercury Payment Services</ion-title>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
+    <ion-title>
+      <div class="erp-header-title-wrap">
+        <span class="erp-header-subtitle">Mercury Payment Services</span>
+        <span class="erp-header-main-title">Attendance Summary</span>
+      </div>
+    </ion-title>
+
     <ion-buttons slot="end">
-      <!-- <ion-button fill="clear">
-        <ion-icon slot="icon-only" name="color-palette-outline"></ion-icon>
-      </ion-button>
-      <ion-button fill="clear">
-        <ion-icon slot="icon-only" name="home-outline"></ion-icon>
-      </ion-button> -->
-      <ion-button fill="clear" (click)="openPopover($event)">
-        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
-      </ion-button>
-
-      <!-- Popover component -->
-      <ion-popover [isOpen]="popoverOpen" [event]="popoverEvent" (ionPopoverDidDismiss)="popoverOpen = false" [dismissOnSelect]="true">
-        <ng-template>
-          <ion-list>
-            <!-- <ion-item (click)="selectOption('profile')">Profile</ion-item>
-            <ion-item (click)="selectOption('settings')">Settings</ion-item> -->
-            <ion-item (click)="selectOption('logout')" style="cursor:pointer;">Logout</ion-item>
-            <ion-item (click)="goToChangePassword()" style="cursor:pointer;">Change Password</ion-item>
-          </ion-list>
-        </ng-template>
-      </ion-popover>
-
-
-
+      <app-user-profile-menu></app-user-profile-menu>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<!-- <ion-toolbar>
-  <ion-buttons slot="start">
-    <ion-button expand="block" style="--background: var(--ion-color-custom-primary);">
-      <ion-icon name="add-outline"></ion-icon> New
-    </ion-button>   
-    <ion-button expand="block" style="--background: var(--ion-color-custom-success);">
-      <ion-icon name="save-outline" (click)="getReport()"></ion-icon> Save
-    </ion-button>   
-    <ion-button expand="block" style="--background: var(--ion-color-custom-primary);">
-      <ion-icon name="list-outline"></ion-icon> List
-    </ion-button>   
-  </ion-buttons>
-</ion-toolbar> -->
-<ion-content>
-  <ion-card no-margin style="width: 90%; margin-left:5%; margin-top: 100px;">
-    <ion-card-header>
-      <ion-card-subtitle><b>Attendance Summary </b></ion-card-subtitle>
-    </ion-card-header>
-    <ion-grid fixed [formGroup]="SummeryFromGroup">
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label color="primary" position="stacked">
-              <ion-icon name="calendar"></ion-icon>
-              From Date
-            </ion-label>
-            <ion-input type="date" formControlName='FromDate' placeholder="Select Date" id="dateInput">
-            </ion-input>
-            <ion-icon name="calendar-outline" slot="end"></ion-icon>
-          </ion-item>
-          <!-- <ion-item>
-            <ion-label color="primary" position="stacked">
-              <ion-icon name="calendar"></ion-icon>
-              From Date
-            </ion-label>
-            <ion-input placeholder="Select Date" readonly></ion-input>
-            <ion-icon name="calendar-outline" slot="end"></ion-icon>
-          </ion-item> -->
-        </ion-col>
-        <ion-col size="12" size-md="6">
-          <ion-item>
-            <ion-label color="primary" position="stacked">
-              <ion-icon name="calendar"></ion-icon>
-              To Date
-            </ion-label>
-            <ion-input type="date" formControlName='ToDate' placeholder="Select Date" id="dateInput">
-            </ion-input>
-            <ion-icon name="calendar-outline" slot="end"></ion-icon>
-          </ion-item>
 
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-    <ion-grid fixed>
-      <ion-row>
-        <ion-col size="12" size-md="4">
-        </ion-col>
-        <ion-col size="12" size-md="3">
-          <ion-button expand="block" (click)="getReport()" id="open-custom-dialog"
-            style="--background: var(--ion-color-custom-primary);">
-            <ion-icon name="list-outline"></ion-icon> List
-          </ion-button>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </ion-card>
+<ion-content>
+  <div class="erp-page-container">
+    <div class="erp-page-header">
+      <div>
+        <div class="erp-breadcrumb">
+          <span>Attendance</span>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+          <span>Summary Report</span>
+        </div>
+        <h1 class="erp-page-title">Attendance Summary</h1>
+        <p class="erp-page-subtitle">Filter by date range to inspect your check-in and check-out logs.</p>
+      </div>
+    </div>
+
+    <!-- Filter Card -->
+    <section class="erp-card" style="margin-bottom: 20px;" [formGroup]="SummeryFromGroup">
+      <div class="erp-card-header">
+        <div class="erp-card-header-left">
+          <div class="erp-card-icon">
+            <ion-icon name="filter-outline"></ion-icon>
+          </div>
+          <div>
+            <h2 class="erp-card-title">Report Parameters</h2>
+            <p class="erp-card-subtitle">Choose a start and end date to load punch records.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="erp-card-body">
+        <div class="erp-form-grid">
+          <div class="erp-field">
+            <label class="erp-label" for="summary-from-date">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>From Date</span>
+            </label>
+            <ion-item lines="none" class="erp-input-box">
+              <ion-input
+                id="summary-from-date"
+                type="date"
+                formControlName="FromDate"
+                placeholder="Select Date"
+              ></ion-input>
+            </ion-item>
+          </div>
+
+          <div class="erp-field">
+            <label class="erp-label" for="summary-to-date">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>To Date</span>
+            </label>
+            <ion-item lines="none" class="erp-input-box">
+              <ion-input
+                id="summary-to-date"
+                type="date"
+                formControlName="ToDate"
+                placeholder="Select Date"
+              ></ion-input>
+            </ion-item>
+          </div>
+        </div>
+      </div>
+
+      <div class="erp-card-footer">
+        <ion-button
+          class="erp-btn erp-btn-primary"
+          (click)="getReport()"
+          id="open-custom-dialog"
+          [disabled]="isLoading"
+        >
+          <ion-icon *ngIf="!isLoading" name="list-outline"></ion-icon>
+          <ion-spinner *ngIf="isLoading" name="crescent" style="width: 18px; height: 18px; margin-right: 8px;"></ion-spinner>
+          <span>{{ isLoading ? 'Loading...' : 'View Report List' }}</span>
+        </ion-button>
+      </div>
+    </section>
+
+    <!-- Summary KPI Strip (shown once report has loaded) -->
+    <section class="erp-stat-grid erp-stat-grid--3" *ngIf="hasSearched">
+      <div class="erp-stat-card">
+        <div class="erp-stat-icon erp-stat-icon--navy">
+          <ion-icon name="layers-outline"></ion-icon>
+        </div>
+        <div class="erp-stat-meta">
+          <div class="erp-stat-label">Total Punches</div>
+          <div class="erp-stat-value">{{ listItems.length }}</div>
+        </div>
+      </div>
+
+      <div class="erp-stat-card">
+        <div class="erp-stat-icon erp-stat-icon--success">
+          <ion-icon name="log-in-outline"></ion-icon>
+        </div>
+        <div class="erp-stat-meta">
+          <div class="erp-stat-label">Check-Ins</div>
+          <div class="erp-stat-value">{{ checkInCount }}</div>
+        </div>
+      </div>
+
+      <div class="erp-stat-card">
+        <div class="erp-stat-icon erp-stat-icon--warning">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </div>
+        <div class="erp-stat-meta">
+          <div class="erp-stat-label">Check-Outs</div>
+          <div class="erp-stat-value">{{ checkOutCount }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inline Preview Card -->
+    <section class="erp-card" *ngIf="hasSearched">
+      <div class="erp-card-header">
+        <div class="erp-card-header-left">
+          <div class="erp-card-icon">
+            <ion-icon name="document-text-outline"></ion-icon>
+          </div>
+          <div>
+            <h2 class="erp-card-title">Punch Records</h2>
+            <p class="erp-card-subtitle">Showing {{ filteredList.length }} of {{ listItems.length }} record(s)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="erp-table-toolbar">
+        <div class="erp-search-box">
+          <ion-icon name="search-outline"></ion-icon>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="page = 1"
+            placeholder="Search date, mode, or time..."
+          />
+        </div>
+        <div class="erp-filter-pills">
+          <button type="button" class="erp-filter-pill" [class.active]="modeFilter === 'all'" (click)="modeFilter = 'all'; page = 1">All</button>
+          <button type="button" class="erp-filter-pill" [class.active]="modeFilter === 'in'" (click)="modeFilter = 'in'; page = 1">Check-In</button>
+          <button type="button" class="erp-filter-pill" [class.active]="modeFilter === 'out'" (click)="modeFilter = 'out'; page = 1">Check-Out</button>
+        </div>
+      </div>
+
+      <div class="erp-table-wrap" *ngIf="filteredList.length > 0; else emptyInline">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="sortable" (click)="toggleSort('punchDate')">
+                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'punchDate'">
+                  Date
+                  <ion-icon [name]="sortKey === 'punchDate' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
+                </span>
+              </th>
+              <th class="sortable" (click)="toggleSort('punchMode')">
+                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'punchMode'">
+                  Mode
+                  <ion-icon [name]="sortKey === 'punchMode' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
+                </span>
+              </th>
+              <th class="sortable" (click)="toggleSort('punchTime')">
+                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'punchTime'">
+                  Time
+                  <ion-icon [name]="sortKey === 'punchTime' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of pagedList; index as i">
+              <td class="erp-table-cell-mono">{{ pageStart + i }}</td>
+              <td>{{ item?.punchDate | date: 'MMM d, y' }}</td>
+              <td>
+                <span
+                  class="erp-badge"
+                  [ngClass]="item?.punchMode == true || item?.punchMode === 'true' ? 'erp-badge-warning' : 'erp-badge-success'"
+                >
+                  {{ item?.punchMode == true ? 'CheckOut' : 'CheckIn' }}
+                </span>
+              </td>
+              <td class="erp-table-cell-mono">{{ item?.punchTime }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="erp-pagination" *ngIf="filteredList.length > 0">
+        <span>Showing {{ pageStart }}–{{ pageEnd }} of {{ filteredList.length }} record(s)</span>
+        <div class="erp-pagination-controls">
+          <select class="erp-page-select" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option [ngValue]="5">5 / page</option>
+            <option [ngValue]="10">10 / page</option>
+            <option [ngValue]="20">20 / page</option>
+            <option [ngValue]="50">50 / page</option>
+          </select>
+          <button type="button" class="erp-page-btn" [disabled]="page <= 1" (click)="changePage(-1)">
+            <ion-icon name="chevron-back-outline"></ion-icon> Prev
+          </button>
+          <span>{{ page }} / {{ totalPages }}</span>
+          <button type="button" class="erp-page-btn" [disabled]="page >= totalPages" (click)="changePage(1)">
+            Next <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+      <ng-template #emptyInline>
+        <div class="erp-empty-state">
+          <ion-icon name="calendar-clear-outline"></ion-icon>
+          <h4>No attendance records found</h4>
+          <p>Try adjusting the date range or clearing your search filter.</p>
+        </div>
+      </ng-template>
+    </section>
+  </div>
 </ion-content>
-<!-- 
-<ion-modal id="example-modal" #modal trigger="open-custom-dialog">
+
+<!-- Detailed Modal View (preserves existing trigger id="open-custom-dialog") -->
+<ion-modal id="example-modal" class="erp-modal" #modal trigger="open-custom-dialog">
   <ng-template>
-    <div class="wrapper">
-      <h1>Details</h1>
-      <table class="ion-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Mode</th>
-            <th>Time</th>
-           </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of ListData">
-            <td>{{ item?.punchDate | date }}</td>
-            <td>{{ item?.punchMode == 'true' ? 'CheckOut' : 'CheckIn' }}</td>
-            <td>{{ item?.punchTime }}</td>
-          </tr>
-        </tbody>
-        <tbody>
-          <tr *ngFor="let item of ListData">
-            <td>{{ item?.punchDate | date }}</td>
-            <td>{{ item?.punchMode == true ? 'CheckOut' : 'CheckIn' }}</td>
-            <td>{{ item?.punchTime }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>
+          <div class="erp-header-title-wrap">
+            <span class="erp-header-subtitle">Attendance Report</span>
+            <span class="erp-header-main-title">Punch Details ({{ filteredList.length }})</span>
+          </div>
+        </ion-title>
+        <ion-buttons slot="end">
+          <ion-button fill="clear" (click)="modal.dismiss()">
+            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <div class="erp-table-toolbar">
+        <div class="erp-search-box">
+          <ion-icon name="search-outline"></ion-icon>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="page = 1"
+            placeholder="Filter date, mode, or time..."
+          />
+        </div>
+        <div class="erp-filter-pills">
+          <button type="button" class="erp-filter-pill" [class.active]="modeFilter === 'all'" (click)="modeFilter = 'all'; page = 1">All</button>
+          <button type="button" class="erp-filter-pill" [class.active]="modeFilter === 'in'" (click)="modeFilter = 'in'; page = 1">Check-In</button>
+          <button type="button" class="erp-filter-pill" [class.active]="modeFilter === 'out'" (click)="modeFilter = 'out'; page = 1">Check-Out</button>
+        </div>
+      </div>
+
+      <div class="modal-loading" *ngIf="isLoading">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p>Loading attendance records...</p>
+      </div>
+
+      <div class="erp-table-wrap" *ngIf="!isLoading && filteredList.length > 0">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="sortable" (click)="toggleSort('punchDate')">
+                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'punchDate'">
+                  Date
+                  <ion-icon [name]="sortKey === 'punchDate' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
+                </span>
+              </th>
+              <th class="sortable" (click)="toggleSort('punchMode')">
+                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'punchMode'">
+                  Mode
+                  <ion-icon [name]="sortKey === 'punchMode' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
+                </span>
+              </th>
+              <th class="sortable" (click)="toggleSort('punchTime')">
+                <span class="erp-sort-wrap" [class.is-sorted]="sortKey === 'punchTime'">
+                  Time
+                  <ion-icon [name]="sortKey === 'punchTime' ? (sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline') : 'swap-vertical-outline'"></ion-icon>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of pagedList; index as i">
+              <td class="erp-table-cell-mono">{{ pageStart + i }}</td>
+              <td>{{ item?.punchDate | date: 'MMM d, y' }}</td>
+              <td>
+                <span
+                  class="erp-badge"
+                  [ngClass]="item?.punchMode == true || item?.punchMode === 'true' ? 'erp-badge-warning' : 'erp-badge-success'"
+                >
+                  {{ item?.punchMode == true ? 'CheckOut' : 'CheckIn' }}
+                </span>
+              </td>
+              <td class="erp-table-cell-mono">{{ item?.punchTime }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="erp-pagination" *ngIf="!isLoading && filteredList.length > 0">
+        <span>Showing {{ pageStart }}–{{ pageEnd }} of {{ filteredList.length }} record(s)</span>
+        <div class="erp-pagination-controls">
+          <select class="erp-page-select" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option [ngValue]="5">5 / page</option>
+            <option [ngValue]="10">10 / page</option>
+            <option [ngValue]="20">20 / page</option>
+            <option [ngValue]="50">50 / page</option>
+          </select>
+          <button type="button" class="erp-page-btn" [disabled]="page <= 1" (click)="changePage(-1)">
+            <ion-icon name="chevron-back-outline"></ion-icon> Prev
+          </button>
+          <span>{{ page }} / {{ totalPages }}</span>
+          <button type="button" class="erp-page-btn" [disabled]="page >= totalPages" (click)="changePage(1)">
+            Next <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="erp-empty-state" *ngIf="!isLoading && filteredList.length === 0">
+        <ion-icon name="document-outline"></ion-icon>
+        <h4>No records to display</h4>
+        <p>No punch entries matched your selected dates or filter.</p>
+      </div>
+    </ion-content>
+
+    <div class="erp-modal-footer">
+      <span class="modal-count">{{ filteredList.length }} record(s)</span>
+      <ion-button class="erp-btn erp-btn-secondary" (click)="modal.dismiss()">
+        Close
+      </ion-button>
     </div>
   </ng-template>
-</ion-modal> -->
-
-<!-- <ion-modal id="example-modal" #modal trigger="open-custom-dialog">
-  <ion-content>
-    <ng-template>
-      <div class="wrapper">
-        <div class="modal-header">
-          <h1 class="header-title">Details</h1>
-          <ion-button fill="clear" class="close-button" (click)="modal.dismiss()">
-            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-          </ion-button>
-        </div>        
-        <div class="table-container">
-          <table class="ion-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Mode</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of ListData">
-                <td>{{ item?.punchDate | date }}</td>
-                <td>{{ item?.punchMode == 'true' ? 'CheckOut' : 'CheckIn' }}</td>
-                <td>{{ item?.punchTime }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </ng-template>
-  </ion-content>
-</ion-modal> -->
-
-<ion-modal id="example-modal" #modal trigger="open-custom-dialog">
-  <ion-content>
-    <ng-template>
-      <div class="wrapper">
-        <!-- Modal Header -->
-        <div class="modal-header">
-          <h1 class="header-title">Details</h1>
-          <ion-button fill="clear" class="close-button" (click)="modal.dismiss()">
-            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-          </ion-button>
-        </div>
-
-        <!-- Table Container -->
-        <div class="table-container">
-          <table class="ion-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Mode</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of ListData">
-                <td>{{ item?.punchDate | date }}</td>
-                <td>{{ item?.punchMode == true ? 'CheckOut' : 'CheckIn' }}</td>
-                <td>{{ item?.punchTime }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </ng-template>
-  </ion-content>
 </ion-modal>

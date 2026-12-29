@@ -1,3 +1,72 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  <ion-split-pane contentId="main-content" [when]="showShell ? 'lg' : false"
+    [class.sidebar-collapsed]="isCollapsed && showShell">
+    <ion-menu menuId="erp-main-menu" contentId="main-content" type="overlay" class="erp-sidebar"
+      [disabled]="!showShell">
+      <ion-content [scrollY]="true">
+        <div class="erp-sidebar-scroll">
+          <div class="erp-sidebar-brand">
+            <div class="erp-brand-left">
+              <div class="erp-brand-mark" title="INSPIRE">
+                <ion-icon name="time-outline"></ion-icon>
+              </div>
+              <div class="erp-brand-text">
+                <span class="erp-brand-name">INSPIRE</span>
+                <span class="erp-brand-sub">Leave Portal</span>
+              </div>
+            </div>
+
+            <button type="button" class="erp-collapse-btn" (click)="toggleSidebar()"
+              [title]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+              [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+              <ion-icon [name]="isCollapsed ? 'chevron-forward-outline' : 'chevron-back-outline'"></ion-icon>
+            </button>
+          </div>
+
+          <div class="erp-nav-section-label">Attendance</div>
+          <ion-list lines="none" class="erp-nav-list">
+            <ion-item *ngFor="let item of primaryNav" button detail="false" class="erp-nav-item" [title]="item.label"
+              [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              (click)="closeMenu()">
+              <ion-icon slot="start" [name]="item.icon"></ion-icon>
+              <ion-label>{{ item.label }}</ion-label>
+            </ion-item>
+          </ion-list>
+
+          <div class="erp-nav-section-label">Account</div>
+          <ion-list lines="none" class="erp-nav-list">
+            <ion-item *ngFor="let item of accountNav" button detail="false" class="erp-nav-item" [title]="item.label"
+              [routerLink]="item.route" routerLinkActive="active" (click)="closeMenu()">
+              <ion-icon slot="start" [name]="item.icon"></ion-icon>
+              <ion-label>{{ item.label }}</ion-label>
+            </ion-item>
+
+            <ion-item button detail="false" class="erp-nav-item erp-nav-danger" title="Sign Out" (click)="logout()">
+              <ion-icon slot="start" name="log-out-outline"></ion-icon>
+              <ion-label>Sign Out</ion-label>
+            </ion-item>
+          </ion-list>
+
+          <div class="erp-sidebar-footer">
+            <div class="erp-sidebar-user"
+              [title]="displayName + (userHandle ? ' (@' + userHandle + ')' : '') + ' — ' + displayRole">
+              <div class="erp-avatar-circle erp-avatar-circle--sidebar">
+                <img *ngIf="photoSrc && !imageFailed" [src]="photoSrc" [alt]="displayName"
+                  (error)="imageFailed = true" />
+                <span *ngIf="!photoSrc || imageFailed">{{ userInitials }}</span>
+              </div>
+              <div class="erp-sidebar-user-meta">
+                <div class="erp-sidebar-user-name">{{ displayName }}</div>
+                <div class="erp-sidebar-user-role">
+                  {{ displayRole }}<span *ngIf="userHandle"> · &#64;{{ userHandle }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ion-content>
+    </ion-menu>
+
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
 </ion-app>

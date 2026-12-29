@@ -11,6 +11,7 @@ import { GoogleMapsModule } from '@angular/google-maps';
 import { CheckoutComponent } from './checkout/checkout.component';
 import { LeaveEntryComponent } from './leave-entry/leave-entry.component';
 import { AttendanceComponent } from './attendance/attendance.component';
+import { UserProfileMenuComponent } from '../shared/user-profile-menu/user-profile-menu.component';
  
 @NgModule({
   imports: [
@@ -22,6 +23,7 @@ import { AttendanceComponent } from './attendance/attendance.component';
         HttpClientModule,
         GoogleMapsModule,
         IonicModule.forRoot(),
+        UserProfileMenuComponent,
 
     ],
   declarations: [AttendanceSummaryComponent,SmartPunchComponent,AttendanceDetailComponent,CheckoutComponent,LeaveEntryComponent,AttendanceComponent],

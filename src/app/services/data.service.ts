@@ -36,6 +36,9 @@ public GetAlLeaveRequest(userId: number | string) {
 public InserLeaveRequest(data:any) {
   return this.httpClient.post<any>(this.baseUrl + 'LeaveData/InsertLeaveRequest',data)
 }
+public InsertHrLeaveMaster(data: any) {
+  return this.httpClient.post<any>(this.baseUrl + 'HrLreaveMaster/InsertHrLeaveMaster', data);
+}
 public GetAllHrLeaveType() {
   return this.httpClient.get<any>(this.baseUrl + 'HrLeaveType/GetAllHrLeaveType',)
 }

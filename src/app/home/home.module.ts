@@ -6,6 +6,7 @@ import { HomePage } from './home.page';
 import { HomePageRoutingModule } from './home-routing.module';
 import { MessageComponentModule } from '../message/message.module';
 import { PageRoutingModule } from '../pages/page-routing.module';
+import { UserProfileMenuComponent } from '../shared/user-profile-menu/user-profile-menu.component';
 
 @NgModule({
   imports: [
@@ -14,7 +15,8 @@ import { PageRoutingModule } from '../pages/page-routing.module';
     IonicModule,
     MessageComponentModule,
     HomePageRoutingModule,
-    PageRoutingModule
+    PageRoutingModule,
+    UserProfileMenuComponent
   ],
   declarations: [HomePage]
 })

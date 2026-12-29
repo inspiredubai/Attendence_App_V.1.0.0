@@ -1,37 +1,30 @@
-ion-toolbar {
-       --background: #3b57c1;
-    --color: white;
-    --border-color: #2e469e;
-    --border-width: 1px 0;
-    --border-style: double;
-  
-    // --min-height: 20px;
-    --padding-top: 10px;
-    --padding-bottom: 10px;
-    }
-    ::ng-deep{
-       :root {
-        --ion-color-custom-primary: #007bff; /* Blue */
-        --ion-color-custom-success: #28a745; /* Green */
-        --ion-color-custom-danger: #dc3545; /* Red */
-        --ion-color-custom-warning: #ffc107; /* Yellow */
-      }
-       
-    }
-    ion-input {
-        cursor: pointer;
-      }
-      
-      ion-icon {
-        // margin-left: 8px;
-        cursor: pointer;
-      }
-      ion-item {
-        --padding-start: 0;
-        --inner-padding-end: 0;
-      }
-      
-      ion-checkbox {
-        margin-right: 8px;
-      }
-      
+.preview-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--erp-warning-border);
+  background: var(--erp-warning-soft);
+}
+
+.preview-strip img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #ffffff;
+  box-shadow: var(--erp-shadow-xs);
+}
+
+.preview-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--erp-warning-dark);
+}
+
+.preview-sub {
+  font-size: 0.76rem;
+  color: var(--erp-text-muted);
+  margin-top: 2px;
+}

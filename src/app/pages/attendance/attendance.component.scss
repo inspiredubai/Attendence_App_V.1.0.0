@@ -1,58 +1,83 @@
-.home-page {
-  --background: linear-gradient(to bottom, #0f9ec9, #0679a1);
+.notif-btn {
+  position: relative;
+}
 
-  ion-grid {
-    margin-top: 20px;
-  }
+.notif-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 0.62rem;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+}
 
-  .menu-card {
-    background: white;
-    border-radius: 20px;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    transition: 0.3s ease;
-    
-    ion-icon {
-      font-size: 40px;
-      color: #059ACD;
-    }
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
 
-    p {
-      margin-top: 10px;
-      font-weight: 500;
-      color: #333;
-    }
+.module-tile {
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
 
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
-    }
-  }
+.module-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--erp-shadow-md);
+}
 
-  .profile-bar {
-    display: flex;
-    align-items: center;
-    padding: 15px;
-    background: #fff;
-    border-radius: 25px;
-    margin: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+.module-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--erp-navy-900);
+}
 
-    ion-avatar {
-      margin-right: 15px;
-    }
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+}
 
-    h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: bold;
-    }
+.profile-avatar-fallback {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--erp-navy-gradient);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-    p {
-      margin: 0;
-      color: gray;
-      font-size: 14px;
-    }
+.profile-name {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--erp-navy-900);
+}
+
+.profile-role {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--erp-text-muted);
+}
+
+@media (max-width: 767px) {
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 }

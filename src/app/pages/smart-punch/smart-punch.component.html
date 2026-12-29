@@ -1,66 +1,107 @@
 <ion-header>
-      <div class="mydiv"  style=" height: 45px; background-color: #015796;"></div>
   <ion-toolbar>
     <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
 
-    <ion-title>Mercury Payment Services</ion-title>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
+    <ion-title>
+      <div class="erp-header-title-wrap">
+        <span class="erp-header-subtitle">Mercury Payment Services</span>
+        <span class="erp-header-main-title">Smart Punch</span>
+      </div>
+    </ion-title>
+
     <ion-buttons slot="end">
-      <!-- <ion-button fill="clear">
-        <ion-icon slot="icon-only" name="color-palette-outline"></ion-icon>
-      </ion-button>
-      <ion-button fill="clear">
-        <ion-icon slot="icon-only" name="home-outline"></ion-icon>
-      </ion-button> -->
-      <ion-button fill="clear" (click)="openPopover($event)">
-        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
-      </ion-button>
-
-
-
-
-      <!-- Popover component -->
-      <ion-popover [isOpen]="popoverOpen" [event]="popoverEvent" (ionPopoverDidDismiss)="popoverOpen = false"
-        [dismissOnSelect]="true">
-        <ng-template>
-          <ion-list>
-            <!-- <ion-item (click)="selectOption('profile')">Profile</ion-item>
-            <ion-item (click)="selectOption('settings')">Settings</ion-item> -->
-            <ion-item (click)="selectOption('logout')" style="cursor:pointer;">Logout</ion-item>
-            <ion-item (click)="goToChangePassword()" style="cursor:pointer;">Change Password</ion-item>
-          </ion-list>
-        </ng-template>
-      </ion-popover>
+      <app-user-profile-menu></app-user-profile-menu>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<div class="map-container">
-  <ion-card no-margin>
-    <ion-card-header>
-      <ion-card-title><b>Attendance Summary </b></ion-card-title>
-      <p><strong>Latitude:</strong> {{ markerPosition.lat }}</p>
-      <p><strong>Longitude:</strong> {{ markerPosition.lng }}</p>
 
-      <!-- <google-map 
-    height="400px"
-    width="100%"
-    [center]="center"
-    [zoom]="zoom"
-    (mapClick)="updateMarkerPosition($event)">
-    <map-marker [position]="markerPosition"></map-marker>
-  </google-map> -->
-      <div style="height: 400px; width: 100%;">
-        <google-map [height]="'100%'" [width]="'100%'" [center]="center" [zoom]="zoom"
-          (mapClick)="updateMarkerPosition($event)">
-          <map-marker [position]="markerPosition"></map-marker>
-        </google-map>
+<ion-content>
+  <div class="erp-page-container">
+    <div class="erp-page-header">
+      <div>
+        <div class="erp-breadcrumb">
+          <span>Attendance</span>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+          <span>GPS Location</span>
+        </div>
+        <h1 class="erp-page-title">Smart Punch — One to One</h1>
+        <p class="erp-page-subtitle">Click anywhere on the map to adjust and share your attendance punch pin.</p>
+      </div>
+    </div>
+
+    <!-- Coordinate KPI Row -->
+    <section class="erp-stat-grid erp-stat-grid--3">
+      <div class="erp-stat-card">
+        <div class="erp-stat-icon erp-stat-icon--info">
+          <ion-icon name="compass-outline"></ion-icon>
+        </div>
+        <div class="erp-stat-meta">
+          <div class="erp-stat-label">Latitude</div>
+          <div class="erp-stat-value erp-table-cell-mono">{{ markerPosition ? (markerPosition.lat | number:'1.5-6') : 'Locating...' }}</div>
+        </div>
       </div>
 
-    </ion-card-header>
-  </ion-card>
+      <div class="erp-stat-card">
+        <div class="erp-stat-icon erp-stat-icon--navy">
+          <ion-icon name="navigate-outline"></ion-icon>
+        </div>
+        <div class="erp-stat-meta">
+          <div class="erp-stat-label">Longitude</div>
+          <div class="erp-stat-value erp-table-cell-mono">{{ markerPosition ? (markerPosition.lng | number:'1.5-6') : 'Locating...' }}</div>
+        </div>
+      </div>
 
-</div>
+      <div class="erp-stat-card">
+        <div class="erp-stat-icon" [ngClass]="markerPosition ? 'erp-stat-icon--success' : 'erp-stat-icon--warning'">
+          <ion-icon [name]="markerPosition ? 'checkmark-circle-outline' : 'radio-outline'"></ion-icon>
+        </div>
+        <div class="erp-stat-meta">
+          <div class="erp-stat-label">GPS Status</div>
+          <div class="erp-stat-value">{{ markerPosition ? 'Pin Ready' : 'Acquiring' }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map Card -->
+    <section class="erp-card">
+      <div class="erp-card-header">
+        <div class="erp-card-header-left">
+          <div class="erp-card-icon">
+            <ion-icon name="map-outline"></ion-icon>
+          </div>
+          <div>
+            <h2 class="erp-card-title">Interactive Location Map</h2>
+            <p class="erp-card-subtitle">Tap a point on the map to update the active GPS marker.</p>
+          </div>
+        </div>
+        <span class="erp-badge" [ngClass]="markerPosition ? 'erp-badge-success' : 'erp-badge-warning'">
+          {{ markerPosition ? 'Live GPS' : 'Connecting' }}
+        </span>
+      </div>
+
+      <div class="erp-card-body">
+        <div class="smart-map-frame">
+          <google-map
+            [height]="'100%'"
+            [width]="'100%'"
+            [center]="center"
+            [zoom]="zoom"
+            (mapClick)="updateMarkerPosition($event)"
+          >
+            <map-marker [position]="markerPosition"></map-marker>
+          </google-map>
+        </div>
+      </div>
+
+      <div class="erp-card-footer">
+        <div class="erp-callout" style="flex: 1; margin: 0;">
+          <ion-icon name="information-circle-outline"></ion-icon>
+          <span>Selecting a marker updates your coordinates across Check-In and Check-Out forms automatically.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</ion-content>

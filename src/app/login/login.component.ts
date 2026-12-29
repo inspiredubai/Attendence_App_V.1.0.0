@@ -15,11 +15,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class LoginComponent implements OnInit {
   loginForm: any;
   isLoading = false;
+  showPassword = false;
   constructor(private router: Router,
     private apiLogin: LoginService,
     private fb: UntypedFormBuilder,
     private toastService: ToastService
   ) { }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({

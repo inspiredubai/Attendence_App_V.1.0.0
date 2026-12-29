@@ -22,11 +22,20 @@ export class LeaveEntryComponent implements OnInit {
   leavetypeArray: any;
   leavetypeList: any;
   userDetails: any;
+  leaveSearch = '';
+  statusFilter: 'all' | '0' | '1' | '2' = 'all';
+  isLoadingList = false;
+  sortKey: 'leaveDataFrom' | 'leaveDataTo' | 'leaveDataType' | 'status' = 'leaveDataFrom';
+  sortDir: 'asc' | 'desc' = 'desc';
+  page = 1;
+  pageSize = 10;
 
   setOpen(isOpen: boolean) {
     this.isModalOpen = isOpen;
-    this.leaves=null
-    this.GetAlLeaveRequest();
+    if (isOpen) {
+      this.leaves = null;
+      this.GetAlLeaveRequest();
+    }
   }
 
   constructor(
@@ -71,34 +80,43 @@ export class LeaveEntryComponent implements OnInit {
     this.GetAllHrLeaveType()
   }
   submit() {
-    const fromDate = new Date(this.leaveEntryFromGroup.get('fromDate')?.value);
-    const toDate = new Date(this.leaveEntryFromGroup.get('toDate')?.value);
-    const applyDate = new Date()
-    // Calculate difference in milliseconds and convert to days (+1 to include both start and end dates)
+    if (this.leaveEntryFromGroup.invalid) {
+      this.leaveEntryFromGroup.markAllAsTouched();
+      return;
+    }
+
+    const fromDateValue = this.leaveEntryFromGroup.get('fromDate')?.value;
+    const toDateValue = this.leaveEntryFromGroup.get('toDate')?.value;
+    const fromDate = new Date(`${fromDateValue}T00:00:00`);
+    const toDate = new Date(`${toDateValue}T00:00:00`);
     const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+    const rejoiningDate = new Date(toDate);
+    rejoiningDate.setDate(rejoiningDate.getDate() + 1);
+    const rejoiningDateValue = this.getDateString(rejoiningDate);
+    const today = this.getTodayDateString();
 
-    let payload = {
-      LeavDataId: 0,
-      LeaveEmpid: this.userDetails.userId,
-      LeaveDataType: this.leaveEntryFromGroup.get('leaveType')?.value,
-      LeaveDataFrom: this.leaveEntryFromGroup.get('fromDate')?.value,
-      LeaveDataTo: this.leaveEntryFromGroup.get('toDate')?.value,
-      LeaveDays: diffDays,
-      LeaveDataReason: null,
-      ReqDate: applyDate,
-      ApproveDate: null,
-      ApprovedBy: null,
-      RejectedDate: null,
-      RejectedBy: null,
-      Remarks: this.leaveEntryFromGroup.get('remarks')?.value,
-      Status: 0,
-      AppStatus: null,
-      LeaveReqImage: null,
-      LeaveDataTypeNavigation: null,
-      LeaveEmp: null,
+    const payload = {
+      lappCode: null,
+      staffId: this.userDetails.userId,
+      leavetypeId: this.leaveEntryFromGroup.get('leaveType')?.value,
+      appLeaveFrom: `${fromDateValue}T00:00:00`,
+      appLeaveTo: `${toDateValue}T00:00:00`,
+      noofdays: diffDays,
+      rejoiningDate: `${rejoiningDateValue}T00:00:00`,
+      leaveStart: `${fromDateValue}T00:00:00`,
+      reason: this.leaveEntryFromGroup.get('remarks')?.value,
+      contactDetails: '',
+      applicationDate: `${today}T00:00:00`,
+      approvalDate: null,
+      lastrejoindate: null,
+      leaveCanDate: null,
+      leaveCanAppDate: null,
+      Passport: 'In',
+      PassportIn: true,
+      PassportOut: true,
     };
-    this.dataservice.InserLeaveRequest(payload).subscribe((res) => {
+    this.dataservice.InsertHrLeaveMaster(payload).subscribe((res) => {
       if (res) {
         this.toastService.presentToast("Leave Applied");
        this.leaveEntryFromGroup.reset();
@@ -108,6 +126,8 @@ export class LeaveEntryComponent implements OnInit {
       } else {
         this.toastService.presentToastErrror("SomeThing Went Wrong");
       }
+    }, () => {
+      this.toastService.presentToastErrror("SomeThing Went Wrong");
     })
   }
 GetAlLeaveRequest() {
@@ -118,14 +138,17 @@ GetAlLeaveRequest() {
     return;
   }
 
+  this.isLoadingList = true;
   this.dataservice.GetAlLeaveRequest(userId).subscribe((res: any[]) => {
+    this.isLoadingList = false;
     if (res && this.userDetails?.userId) {
-      this.leaves = res.filter(item => item.leaveEmpid === this.userDetails.userId);
+      this.leaves = res.filter(item => String(item?.leaveEmpid) === String(this.userDetails.userId));
     } else {
       this.leaves = [];
       console.warn('No userDetails or response data found.');
     }
   }, error => {
+    this.isLoadingList = false;
     console.error('Error fetching leave requests:', error);
   });
 }
@@ -142,14 +165,18 @@ GetAlLeaveRequest() {
   }
   getTodayDateString(): string {
     const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0'); // Month is 0-based
-    const dd = String(today.getDate()).padStart(2, '0');
+    return this.getDateString(today);
+  }
+
+  private getDateString(date: Date): string {
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   }
 
   getleaveTypeById(id: any) {
-    return this.leavetypeList.find((res: any) => res.value == id)?.label;
+    return this.leavetypeList?.find((res: any) => res.value == id)?.label || '—';
   }
   onDelete(id: any) {
     this.dataservice.deleteLeaveRequestById(id).subscribe((res)=>{
@@ -158,5 +185,96 @@ GetAlLeaveRequest() {
       this.toastService.presentToast("Deleted Successfully");
       }
     })
+  }
+
+  get leaveList(): any[] {
+    return Array.isArray(this.leaves) ? this.leaves : [];
+  }
+
+  get approvedCount(): number {
+    return this.leaveList.filter(l => l?.status == 1).length;
+  }
+
+  get pendingCount(): number {
+    return this.leaveList.filter(l => l?.status == 0).length;
+  }
+
+  get rejectedCount(): number {
+    return this.leaveList.filter(l => l?.status == 2).length;
+  }
+
+  toggleSort(key: 'leaveDataFrom' | 'leaveDataTo' | 'leaveDataType' | 'status'): void {
+    if (this.sortKey === key) {
+      this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortKey = key;
+      this.sortDir = 'asc';
+    }
+    this.page = 1;
+  }
+
+  get filteredLeaves(): any[] {
+    const q = this.leaveSearch.trim().toLowerCase();
+    const filtered = this.leaveList.filter(leave => {
+      if (this.statusFilter !== 'all' && String(leave?.status) !== this.statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const typeLabel = String(this.getleaveTypeById(leave?.leaveDataType) || '').toLowerCase();
+      const statusLabel = leave?.status == 1 ? 'approved' : (leave?.status == 2 ? 'rejected' : 'pending');
+      const dates = `${leave?.leaveDataFrom ?? ''} ${leave?.leaveDataTo ?? ''}`.toLowerCase();
+      return typeLabel.includes(q) || statusLabel.includes(q) || dates.includes(q);
+    });
+
+    const dir = this.sortDir === 'asc' ? 1 : -1;
+    return filtered.sort((a, b) => {
+      if (this.sortKey === 'status') {
+        return (Number(a?.status ?? 0) - Number(b?.status ?? 0)) * dir;
+      }
+      if (this.sortKey === 'leaveDataType') {
+        return String(this.getleaveTypeById(a?.leaveDataType)).localeCompare(
+          String(this.getleaveTypeById(b?.leaveDataType))
+        ) * dir;
+      }
+      return String(a?.[this.sortKey] ?? '').localeCompare(String(b?.[this.sortKey] ?? '')) * dir;
+    });
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredLeaves.length / this.pageSize));
+  }
+
+  get pagedLeaves(): any[] {
+    const safePage = Math.min(this.page, this.totalPages);
+    const start = (safePage - 1) * this.pageSize;
+    return this.filteredLeaves.slice(start, start + this.pageSize);
+  }
+
+  get pageStart(): number {
+    return this.filteredLeaves.length === 0 ? 0 : (Math.min(this.page, this.totalPages) - 1) * this.pageSize + 1;
+  }
+
+  get pageEnd(): number {
+    return Math.min(Math.min(this.page, this.totalPages) * this.pageSize, this.filteredLeaves.length);
+  }
+
+  changePage(delta: number): void {
+    const next = this.page + delta;
+    if (next >= 1 && next <= this.totalPages) {
+      this.page = next;
+    }
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = Number(size) || 10;
+    this.page = 1;
+  }
+
+  get requestedDaysPreview(): number {
+    const fromVal = this.leaveEntryFromGroup?.get('fromDate')?.value;
+    const toVal = this.leaveEntryFromGroup?.get('toDate')?.value;
+    if (!fromVal || !toVal) return 0;
+    const diff = Math.abs(new Date(toVal).getTime() - new Date(fromVal).getTime());
+    return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
   }
 }

@@ -494,7 +494,7 @@
 // }
 
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavController, ToastController } from '@ionic/angular';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
@@ -503,13 +503,20 @@ import { ToastService } from '../services/toast.service';
 import { LoginService } from '../services/login.service';
 import { Geolocation } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
+import {
+  getUserDesignation,
+  getUserDisplayName,
+  getUserHandle,
+  getUserInitials,
+  getUserPhotoSrc,
+} from '../shared/user-profile.utils';
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
-export class HomePage implements OnInit {
+export class HomePage implements OnInit, OnDestroy {
   center!: google.maps.LatLngLiteral;
   markerPosition!: google.maps.LatLngLiteral;
   popoverOpen = false;
@@ -518,6 +525,20 @@ export class HomePage implements OnInit {
   userDetails: any;
   receivedData: any;
   isCheckedIn: boolean = false;
+  liveTime = '';
+  liveDate = '';
+  greeting = 'Welcome back';
+  private clockTimer: ReturnType<typeof setInterval> | null = null;
+  private userSub?: any;
+
+  statsLoading = false;
+  monthPunches: any[] = [];
+  leaveRecords: any[] = [];
+  leaveTypeList: { label: string; value: any }[] = [];
+  leaveTypeBars: { label: string; count: number; pct: number }[] = [];
+  chartDays: { label: string; fullDate: string; checkIns: number; checkOuts: number; inPct: number; outPct: number }[] = [];
+  photoSrc: string | null = null;
+  imageFailed = false;
 
   constructor(
     private router: Router,
@@ -529,7 +550,21 @@ export class HomePage implements OnInit {
   ) { }
 
   async ngOnInit() {
+    this.updateClock();
+    this.clockTimer = setInterval(() => this.updateClock(), 1000);
     this.userDetails = this.apiLogin.currentUser || {};
+    this.photoSrc = getUserPhotoSrc(this.userDetails);
+    this.imageFailed = false;
+    this.userSub = this.apiLogin.user$.subscribe(user => {
+      const prevId = this.userDetails?.userId;
+      this.userDetails = user || {};
+      this.photoSrc = getUserPhotoSrc(user);
+      this.imageFailed = false;
+      if (user?.userId && user.userId !== prevId) {
+        this.loadDashboardStats();
+      }
+    });
+    this.loadDashboardStats();
     this.attendanceFromGroup = this.fb.group({
       AttendanceID: [0, [Validators.required]],
       AttendanceEmpID: [this.userDetails.userId],
@@ -546,18 +581,17 @@ export class HomePage implements OnInit {
       Active: [false],
     });
 
-    await this.requestLocationPermission(); // ✅ Request permission first
-
-    this.dataservice.data$.subscribe(data => {
-      this.receivedData = data;
-    });
-
-    if (this.receivedData == null) {
-      this.getCurrentLocation();
-    } else {
-      this.attendanceFromGroup.get('Latitude')?.setValue(this.receivedData.lat.toString());
-      this.attendanceFromGroup.get('Longitude')?.setValue(this.receivedData.lng.toString());
-    }
+    // GPS lookup paused while check-in/check-out is disabled
+    // await this.requestLocationPermission();
+    // this.dataservice.data$.subscribe(data => {
+    //   this.receivedData = data;
+    // });
+    // if (this.receivedData == null) {
+    //   this.getCurrentLocation();
+    // } else {
+    //   this.attendanceFromGroup.get('Latitude')?.setValue(this.receivedData.lat.toString());
+    //   this.attendanceFromGroup.get('Longitude')?.setValue(this.receivedData.lng.toString());
+    // }
   }
 
   goToChangePassword() {
@@ -647,6 +681,7 @@ export class HomePage implements OnInit {
       if (res) {
         this.isCheckedIn = true;
         this.toastService.presentToast('Check-In successfully');
+        this.loadDashboardStats();
       } else {
         this.toastService.presentToastErrror('Something went wrong');
       }
@@ -662,6 +697,7 @@ export class HomePage implements OnInit {
       if (res) {
         this.isCheckedIn = false;
         this.toastService.presentToast('Check-Out successfully');
+        this.loadDashboardStats();
       } else {
         this.toastService.presentToastErrror('Something went wrong');
       }
@@ -726,24 +762,25 @@ export class HomePage implements OnInit {
   // }
 get cardItems() {
   return [
-    {
-      label: 'Check In',
-      icon: 'log-in-outline',
-      action: () => this.onCheckIn(),
-      disabled: this.isCheckedIn
-    },
-    {
-      label: 'Check Out',
-      icon: 'log-out-outline',
-      action: () => this.onCheckOut(),
-      disabled: !this.isCheckedIn
-    },
-    {
-      label: 'Attendance Summary',
-      icon: 'calendar-outline',
-      action: () => this.onattendancesummary(),
-      disabled: false
-    },
+    // Check-In / Check-Out & punch actions hidden for now; will be re-enabled in a future release
+    // {
+    //   label: 'Check In',
+    //   icon: 'log-in-outline',
+    //   action: () => this.onCheckIn(),
+    //   disabled: this.isCheckedIn
+    // },
+    // {
+    //   label: 'Check Out',
+    //   icon: 'log-out-outline',
+    //   action: () => this.onCheckOut(),
+    //   disabled: !this.isCheckedIn
+    // },
+    // {
+    //   label: 'Attendance Summary',
+    //   icon: 'calendar-outline',
+    //   action: () => this.onattendancesummary(),
+    //   disabled: false
+    // },
     {
       label: 'Leave Entry',
       icon: 'document-text-outline',
@@ -751,11 +788,17 @@ get cardItems() {
       disabled: false
     },
     {
-      label: 'SMART PUNCH - ONE TO ONE',
-      icon: 'finger-print-outline',
-      action: () => this.onsmartpunch(),
+      label: 'Change Password',
+      icon: 'key-outline',
+      action: () => this.goToChangePassword(),
       disabled: false
     }
+    // {
+    //   label: 'SMART PUNCH - ONE TO ONE',
+    //   icon: 'finger-print-outline',
+    //   action: () => this.onsmartpunch(),
+    //   disabled: false
+    // }
   ];
 }
 
@@ -778,5 +821,213 @@ get cardItems() {
   logout() {
     this.apiLogin.logout();
     void this.router.navigate(['/login']);
+  }
+
+  ngOnDestroy(): void {
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer);
+      this.clockTimer = null;
+    }
+    this.userSub?.unsubscribe();
+  }
+
+  private updateClock(): void {
+    const now = new Date();
+    const hour = now.getHours();
+    this.greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    this.liveTime = now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+    this.liveDate = now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  }
+
+  get displayName(): string {
+    return getUserDisplayName(this.userDetails);
+  }
+
+  get userHandle(): string {
+    return getUserHandle(this.userDetails);
+  }
+
+  get displayRole(): string {
+    return getUserDesignation(this.userDetails);
+  }
+
+  get userInitials(): string {
+    return getUserInitials(this.userDetails);
+  }
+
+  get gpsCoordsLabel(): string {
+    const lat = this.attendanceFromGroup?.get('Latitude')?.value;
+    const lng = this.attendanceFromGroup?.get('Longitude')?.value;
+    if (lat && lng) {
+      return `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`;
+    }
+    return 'Acquiring...';
+  }
+
+  getCardSubtitle(label: string): string {
+    switch (label) {
+      case 'Leave Entry':
+        return 'Apply for new leave and view your request history';
+      case 'Change Password':
+        return 'Update your account password and security settings';
+      default:
+        return 'Quick account action';
+    }
+  }
+
+  getCardTone(label: string): string {
+    switch (label) {
+      case 'Leave Entry':
+        return 'tone-info';
+      case 'Change Password':
+        return 'tone-navy';
+      default:
+        return 'tone-navy';
+    }
+  }
+
+  goToDetail(route: string): void {
+    void this.router.navigate([route]);
+  }
+
+  private toDateKey(value: Date | string | null | undefined): string {
+    if (!value) return '';
+    if (typeof value === 'string') {
+      const m = value.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+    }
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  loadDashboardStats(): void {
+    const userId = this.userDetails?.userId;
+    if (userId === null || userId === undefined || userId === '') {
+      this.leaveRecords = [];
+      this.buildLeaveTypeBars();
+      this.statsLoading = false;
+      return;
+    }
+
+    this.statsLoading = true;
+
+    this.dataservice.GetAllHrLeaveType().subscribe({
+      next: (res: any[]) => {
+        this.leaveTypeList = Array.isArray(res)
+          ? res.map((kl: any) => ({
+              label: kl.leaveType,
+              value: kl.leaveTypeId,
+            }))
+          : [];
+        this.buildLeaveTypeBars();
+      },
+      error: () => {
+        this.leaveTypeList = [];
+        this.buildLeaveTypeBars();
+      }
+    });
+
+    this.dataservice.GetAlLeaveRequest(userId).subscribe({
+      next: (res: any[]) => {
+        this.leaveRecords = Array.isArray(res)
+          ? res.filter(item => String(item?.leaveEmpid) === String(userId))
+          : [];
+        this.buildLeaveTypeBars();
+        this.statsLoading = false;
+      },
+      error: () => {
+        this.leaveRecords = [];
+        this.buildLeaveTypeBars();
+        this.statsLoading = false;
+      }
+    });
+  }
+
+  getLeaveTypeLabel(id: any): string {
+    return this.leaveTypeList.find(t => t.value == id)?.label || `Type #${id ?? '—'}`;
+  }
+
+  private buildLeaveTypeBars(): void {
+    const counts = new Map<string, number>();
+    for (const leave of this.leaveRecords) {
+      const label = this.getLeaveTypeLabel(leave?.leaveDataType);
+      counts.set(label, (counts.get(label) || 0) + 1);
+    }
+
+    const entries = Array.from(counts.entries())
+      .map(([label, count]) => ({ label, count, pct: 0 }))
+      .sort((a, b) => b.count - a.count);
+
+    const maxCount = Math.max(1, ...entries.map(e => e.count));
+    this.leaveTypeBars = entries.map(e => ({
+      ...e,
+      pct: Math.round((e.count / maxCount) * 100),
+    }));
+  }
+
+  get approvedLeaves(): number {
+    return this.leaveRecords.filter(l => l?.status == 1).length;
+  }
+
+  get pendingLeaves(): number {
+    return this.leaveRecords.filter(l => l?.status == 0).length;
+  }
+
+  get rejectedLeaves(): number {
+    return this.leaveRecords.filter(l => l?.status == 2).length;
+  }
+
+  get totalLeaveDays(): number {
+    return this.leaveRecords.reduce((sum, l) => {
+      const days = Number(l?.leaveDays);
+      if (!isNaN(days) && days > 0) return sum + days;
+      if (l?.leaveDataFrom && l?.leaveDataTo) {
+        const diff = Math.abs(new Date(l.leaveDataTo).getTime() - new Date(l.leaveDataFrom).getTime());
+        return sum + Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
+      }
+      return sum;
+    }, 0);
+  }
+
+  get leaveApprovalRate(): number {
+    if (this.leaveRecords.length === 0) return 0;
+    return Math.round((this.approvedLeaves / this.leaveRecords.length) * 100);
+  }
+
+  get recentLeaves(): any[] {
+    return [...this.leaveRecords]
+      .sort((a, b) => {
+        const da = this.toDateKey(a?.leaveDataFrom);
+        const db = this.toDateKey(b?.leaveDataFrom);
+        return db.localeCompare(da);
+      })
+      .slice(0, 6);
+  }
+
+  get donutBackground(): string {
+    const app = this.approvedLeaves;
+    const pen = this.pendingLeaves;
+    const rej = this.rejectedLeaves;
+    const total = app + pen + rej;
+    if (total === 0) {
+      return 'conic-gradient(#e2e7ef 0% 100%)';
+    }
+    const pApp = (app / total) * 100;
+    const pPen = pApp + (pen / total) * 100;
+    return `conic-gradient(#059669 0% ${pApp}%, #d97706 ${pApp}% ${pPen}%, #dc2626 ${pPen}% 100%)`;
   }
 }

@@ -6,6 +6,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LoginRoutingModule } from './login-routing.module';
 import { HomePageModule } from '../home/home.module';
 import { PasswordChangeComponent } from './password-change/password-change.component';
+import { UserProfileMenuComponent } from '../shared/user-profile-menu/user-profile-menu.component';
  
 @NgModule({
   imports: [
@@ -14,7 +15,8 @@ import { PasswordChangeComponent } from './password-change/password-change.compo
     IonicModule,
     LoginRoutingModule,
     HomePageModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    UserProfileMenuComponent
    ],
   declarations: [LoginComponent,PasswordChangeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

@@ -1,45 +1,140 @@
-<ion-content>
-  <ion-grid class="grid1">
-    <ion-row class="row1">
-      <ion-col class="img-container">
-        <img src="assets/img/logiin.png" alt="Logo" />
-      </ion-col>
-    </ion-row>
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="login-shell">
+    <!-- Left Enterprise Brand Panel -->
+    <section class="login-brand-panel">
+      <div class="brand-panel-inner">
+        <div class="brand-logo-row">
+          <div class="brand-emblem">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
+          <div>
+            <div class="brand-company">INSPIRE</div>
+            <div class="brand-product">Employee Leave Portal</div>
+          </div>
+        </div>
 
-    <ion-row class="row2">
-      <ion-col>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+        <h1 class="brand-headline">
+          Modern Employee Leave Management
+        </h1>
+        <p class="brand-copy">
+          Submit leave applications, review request history, and track HR approval status in real time from one secure
+          portal.
+        </p>
 
-  <ion-slide>
-    <div class="container-login">
-      <ion-grid [formGroup]="loginForm">
-        <ion-row class="ion-justify-content-center">
-          <ion-col size="12" size-sm="10" size-md="8" size-lg="8" size-xl="6">
-            <div class="login-box">
-              <h1 class="ion-text-center">Login</h1>
-              <ion-list>
-                <ion-item>
-                  <ion-icon name="person" slot="start" class="icon-login"></ion-icon>
-                  <ion-input name="user" type="text" formControlName="Username" placeholder="User Name"
-                    required></ion-input>
-                </ion-item>
-                <ion-item>
-                  <ion-icon name="lock-closed" slot="start" class="icon-login"></ion-icon>
-                  <ion-input name="password" type="password" formControlName="Password" placeholder="Password"
-                    required></ion-input>
-                </ion-item>
-              </ion-list>
-              <ion-button type="submit" [disabled]="loginForm.invalid || isLoading" (click)="onLogin()" expand="block"
-                class="ion-margin-top">
-                <span *ngIf="!isLoading">Login</span>
-                <ion-spinner *ngIf="isLoading"></ion-spinner>
-              </ion-button>
+        <div class="brand-features">
+          <div class="brand-feature-item">
+            <div class="feature-icon">
+              <ion-icon name="document-text-outline"></ion-icon>
             </div>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-    </div>
-  </ion-slide>
+            <div>
+              <div class="feature-title">Easy Leave Applications</div>
+              <div class="feature-desc">Apply for leave categories quickly with clear validation</div>
+            </div>
+          </div>
+          <div class="brand-feature-item">
+            <div class="feature-icon">
+              <ion-icon name="analytics-outline"></ion-icon>
+            </div>
+            <div>
+              <div class="feature-title">Real-Time Status Tracking</div>
+              <div class="feature-desc">Monitor approved, pending, and rejected requests instantly</div>
+            </div>
+          </div>
+          <div class="brand-feature-item">
+            <div class="feature-icon">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+            </div>
+            <div>
+              <div class="feature-title">Secure Employee Access</div>
+              <div class="feature-desc">Personalized dashboard with your profile and leave history</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-footer-note">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <span>Secured by INSPIRE · v1.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sign-In Form Panel -->
+    <section class="login-form-panel">
+      <div class="login-card">
+        <div class="login-card-header">
+          <div class="mobile-badge">
+            <ion-icon name="time-outline"></ion-icon>
+            <span>INSPIRE</span>
+          </div>
+          <h2>Welcome back</h2>
+          <p>Sign in with your employee credentials to continue.</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
+          <div class="login-fields">
+            <div class="erp-field">
+              <label class="erp-label" for="login-username">
+                <ion-icon name="person-outline"></ion-icon>
+                <span>User Name <span class="erp-required">*</span></span>
+              </label>
+              <ion-item lines="none" class="erp-input-box"
+                [class.is-invalid]="loginForm.get('Username')?.invalid && loginForm.get('Username')?.touched">
+                <ion-icon name="person-outline" slot="start"></ion-icon>
+                <ion-input id="login-username" name="user" type="text" formControlName="Username"
+                  placeholder="Enter your username" autocomplete="username" required></ion-input>
+              </ion-item>
+              <div class="erp-error-msg"
+                *ngIf="loginForm.get('Username')?.invalid && loginForm.get('Username')?.touched">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>Username is required.</span>
+              </div>
+            </div>
+
+            <div class="erp-field">
+              <label class="erp-label" for="login-password">
+                <ion-icon name="lock-closed-outline"></ion-icon>
+                <span>Password <span class="erp-required">*</span></span>
+              </label>
+              <ion-item lines="none" class="erp-input-box"
+                [class.is-invalid]="loginForm.get('Password')?.invalid && loginForm.get('Password')?.touched">
+                <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+                <ion-input id="login-password" name="password" [type]="showPassword ? 'text' : 'password'"
+                  formControlName="Password" placeholder="Enter your password" autocomplete="current-password"
+                  required></ion-input>
+                <ion-icon slot="end" class="pw-toggle" [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
+                  (click)="togglePasswordVisibility()"></ion-icon>
+              </ion-item>
+              <div class="erp-error-msg"
+                *ngIf="loginForm.get('Password')?.invalid && loginForm.get('Password')?.touched">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>Password is required.</span>
+              </div>
+            </div>
+
+            <label class="remember-row">
+              <ion-checkbox formControlName="Rememberme"></ion-checkbox>
+              <span>Keep me signed in</span>
+            </label>
+          </div>
+
+          <ion-button type="submit" expand="block" class="erp-btn erp-btn-primary login-submit-btn"
+            [disabled]="loginForm.invalid || isLoading">
+            <ng-container *ngIf="!isLoading">
+              <ion-icon name="log-in-outline"></ion-icon>
+              <span>Sign In</span>
+            </ng-container>
+            <ng-container *ngIf="isLoading">
+              <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+              <span>Signing in...</span>
+            </ng-container>
+          </ion-button>
+        </form>
+
+        <div class="login-card-footer">
+          <ion-icon name="information-circle-outline"></ion-icon>
+          <span>Need access help? Contact your HR administrator.</span>
+        </div>
+      </div>
+    </section>
+  </div>
 </ion-content>
