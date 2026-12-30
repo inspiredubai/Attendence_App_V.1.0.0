@@ -1,0 +1,185 @@
+<ion-content [fullscreen]="true">
+  <div class="appr-page">
+    <!-- Header -->
+    <header class="appr-header">
+      <div>
+        <h1 class="appr-title">Leave Approvals</h1>
+        <p class="appr-subtitle">Review and decide leave requests assigned to you</p>
+      </div>
+
+      <button type="button" class="mob-icon-btn" (click)="loadApprovals()" aria-label="Refresh approvals">
+        <ion-icon name="refresh-outline" [class.is-spinning]="isLoading"></ion-icon>
+      </button>
+    </header>
+
+    <!-- Search + Tab Controls -->
+    <div class="appr-controls">
+      <div class="hist-search">
+        <ion-icon name="search-outline"></ion-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="resetScrollWindow()"
+          placeholder="Search employee, type, or status"
+        />
+      </div>
+
+      <div class="appr-tabs" role="tablist" aria-label="Approval status tabs">
+        <button
+          type="button"
+          class="hist-chip appr-tab"
+          [class.is-active]="activeTab === 'pending'"
+          (click)="onTabChange('pending')"
+        >
+          <span>Pending</span>
+          <span class="appr-count">{{ pendingCount }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="hist-chip appr-tab"
+          [class.is-active]="activeTab === 'approved'"
+          (click)="onTabChange('approved')"
+        >
+          <span>Approved</span>
+          <span class="appr-count">{{ approvedCount }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="hist-chip appr-tab"
+          [class.is-active]="activeTab === 'rejected'"
+          (click)="onTabChange('rejected')"
+        >
+          <span>Rejected</span>
+          <span class="appr-count">{{ rejectedCount }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="leave-loading" *ngIf="isLoading">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Loading approval requests...</p>
+    </div>
+
+    <!-- Desktop / Web Table View -->
+    <div class="desktop-only-table hist-table-wrap" *ngIf="!isLoading && filteredRows.length > 0">
+      <table class="erp-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Dates</th>
+            <th>Days</th>
+            <th>Stage / Status</th>
+            <th>Badge</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of pagedRows">
+            <td class="hist-td-bold">{{ row.userName }}</td>
+            <td>{{ getLeaveTypeLabel(row.leaveDataType) }}</td>
+            <td>
+              {{ row.leaveDataFrom | date: 'MMM d, y' }}
+              <ng-container *ngIf="(row.leaveDataFrom | date: 'yyyy-MM-dd') !== (row.leaveDataTo | date: 'yyyy-MM-dd')">
+                – {{ row.leaveDataTo | date: 'MMM d, y' }}
+              </ng-container>
+            </td>
+            <td><span class="hist-days-pill">{{ row.leaveDays }}d</span></td>
+            <td class="hist-td-reason" [title]="row.stageNote">{{ row.stageNote }}</td>
+            <td>
+              <span class="mob-status-pill" [ngClass]="row.statusBadgeClass">
+                {{ row.statusBadgeText }}
+              </span>
+            </td>
+            <td>
+              <div class="appr-table-actions" *ngIf="row.canCurrentUserApprove">
+                <button type="button" class="appr-btn-approve" (click)="openActionPrompt(row, 1)">
+                  Approve
+                </button>
+                <button type="button" class="appr-btn-reject" (click)="openActionPrompt(row, 2)">
+                  Reject
+                </button>
+              </div>
+              <span class="hist-muted" *ngIf="!row.canCurrentUserApprove">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="mobile-only-cards hist-card-list" *ngIf="!isLoading && filteredRows.length > 0">
+      <article class="hist-item" *ngFor="let row of pagedRows">
+        <div class="hist-item-head">
+          <div class="hist-item-title-wrap">
+            <h3 class="hist-item-type">{{ row.userName }}</h3>
+            <span class="hist-days-pill">{{ row.leaveDays }}d</span>
+          </div>
+          <span class="mob-status-pill" [ngClass]="row.statusBadgeClass">
+            {{ row.statusBadgeText }}
+          </span>
+        </div>
+
+        <div class="appr-meta-line">
+          <span class="appr-type-tag">{{ getLeaveTypeLabel(row.leaveDataType) }}</span>
+          <span class="appr-dot">·</span>
+          <span>
+            {{ row.leaveDataFrom | date: 'MMM d' }}
+            <ng-container *ngIf="(row.leaveDataFrom | date: 'yyyy-MM-dd') !== (row.leaveDataTo | date: 'yyyy-MM-dd')">
+              – {{ row.leaveDataTo | date: 'MMM d, y' }}
+            </ng-container>
+          </span>
+        </div>
+
+        <div class="appr-stage-box" [class.is-waiting]="row.waitingOnPrevious">
+          <ion-icon [name]="row.status === 1 ? 'checkmark-circle-outline' : (row.status === 2 ? 'close-circle-outline' : 'time-outline')"></ion-icon>
+          <span>{{ row.stageNote }}</span>
+        </div>
+
+        <p class="hist-item-reason" *ngIf="row.remarks">{{ row.remarks }}</p>
+
+        <!-- Stage Chips -->
+        <div class="appr-stages" *ngIf="row.stages.length > 0">
+          <span
+            class="appr-stage-chip"
+            *ngFor="let s of row.stages"
+            [ngClass]="s.status === 1 ? 'is-approved' : (s.status === 2 ? 'is-rejected' : 'is-pending')"
+          >
+            L{{ s.levelOrder }}: {{ s.approverName }}
+          </span>
+        </div>
+
+        <!-- Approve / Reject Actions -->
+        <div class="appr-card-actions" *ngIf="row.canCurrentUserApprove">
+          <button type="button" class="appr-btn-reject" (click)="openActionPrompt(row, 2)">
+            <ion-icon name="close-outline"></ion-icon>
+            <span>Reject</span>
+          </button>
+          <button type="button" class="appr-btn-approve" (click)="openActionPrompt(row, 1)">
+            <ion-icon name="checkmark-outline"></ion-icon>
+            <span>Approve</span>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Empty State -->
+    <div class="mob-empty" *ngIf="!isLoading && filteredRows.length === 0">
+      <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+      <h4>No {{ activeTab }} requests</h4>
+      <p>Leave requests in the {{ activeTab }} tab will appear here.</p>
+    </div>
+
+    <div class="appr-scroll-meta" *ngIf="!isLoading && filteredRows.length > 0">
+      Showing {{ pagedRows.length }} of {{ filteredRows.length }} request{{ filteredRows.length === 1 ? '' : 's' }}
+    </div>
+  </div>
+
+  <ion-infinite-scroll threshold="120px" [disabled]="!hasMore" (ionInfinite)="loadMore($event)">
+    <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Loading more requests...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

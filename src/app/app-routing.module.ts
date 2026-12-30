@@ -9,6 +9,7 @@ import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { LeaveEntryComponent } from './pages/leave-entry/leave-entry.component';
 import { PasswordChangeComponent } from './login/password-change/password-change.component';
 import { ProfileComponent } from './pages/profile/profile.component';
+import { LeaveApprovalComponent } from './pages/leave-approval/leave-approval.component';
 import { AuthGuard } from './services/auth.guard';
 
 const routes: Routes = [
@@ -67,6 +68,11 @@ const routes: Routes = [
         path: 'profile',
         canActivate: [AuthGuard],
         component: ProfileComponent
+      },
+      {
+        path: 'leave-approval',
+        canActivate: [AuthGuard],
+        component: LeaveApprovalComponent
       }
 
 ];
