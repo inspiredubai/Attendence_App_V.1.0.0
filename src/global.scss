@@ -1389,7 +1389,7 @@ ion-popover {
 .login-brand-panel {
   position: relative;
   overflow: hidden;
-  background: var(--erp-navy-900);
+  background: var(--erp-hero-gradient);
   color: #fff;
   display: flex;
   align-items: center;
@@ -2350,14 +2350,15 @@ ion-alert .alert-button {
 }
 
 .hist-table-wrap .erp-table th {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--erp-text-muted);
   background: var(--erp-surface-subtle);
-  padding: 12px 16px;
+  padding: 11px 12px;
   text-align: left;
+  white-space: nowrap;
   border-bottom: 1px solid var(--erp-border);
 }
 
@@ -2367,8 +2368,8 @@ ion-alert .alert-button {
 }
 
 .hist-table-wrap .erp-table td {
-  padding: 13px 16px;
-  font-size: 0.86rem;
+  padding: 11px 12px;
+  font-size: 0.84rem;
   background: var(--erp-surface) !important;
   color: var(--erp-text-secondary) !important;
   border-bottom: 1px solid var(--erp-border) !important;

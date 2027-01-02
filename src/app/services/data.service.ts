@@ -82,4 +82,18 @@ public deleteLeaveRequestById(id: number) {
   return this.httpClient.post<any>(`${this.baseUrl}LeaveData/DeleteLeaveDataReqById/${id}`, null);
 }
 
+public getApprovalConfigs() {
+  return this.httpClient.get<any[]>(this.baseUrl + 'LeaveData/GetApprovalConfigs');
+}
+
+public approveOrRejectLeave(payload: {
+  leavDataId: number;
+  actionStatus: 1 | 2;
+  actingUserId: number;
+  remarks: string;
+  targetLevel?: number | null;
+}) {
+  return this.httpClient.post<any>(this.baseUrl + 'LeaveData/ApproveOrRejectLeave', payload);
+}
+
 }
