@@ -1,7 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonModal } from '@ionic/angular';
+import { Subscription } from 'rxjs';
 import { DataService } from 'src/app/services/data.service';
 import { ToastService } from 'src/app/services/toast.service';
 import { LoginService } from 'src/app/services/login.service';
@@ -13,7 +14,7 @@ import { LoginService } from 'src/app/services/login.service';
   standalone: false,
 
 })
-export class LeaveEntryComponent implements OnInit {
+export class LeaveEntryComponent implements OnInit, OnDestroy {
   leaves: any
   popoverOpen = false;
   popoverEvent: any = null;
@@ -29,6 +30,8 @@ export class LeaveEntryComponent implements OnInit {
   sortDir: 'asc' | 'desc' = 'desc';
   page = 1;
   pageSize = 10;
+  isRemarksRequired = true;
+  private leaveTypeSub?: Subscription;
 
   setOpen(isOpen: boolean) {
     this.isModalOpen = isOpen;
@@ -75,9 +78,34 @@ export class LeaveEntryComponent implements OnInit {
       toDate: [this.getTodayDateString(), [Validators.required]],
       remarks: [null, [Validators.required]],
       leaveType: [null, [Validators.required]],
-    })
+    });
+    this.leaveTypeSub = this.leaveEntryFromGroup.get('leaveType')?.valueChanges.subscribe((value: any) => {
+      this.updateRemarksValidator(value);
+    });
     // this.GetAlLeaveRequest()
-    this.GetAllHrLeaveType()
+    this.GetAllHrLeaveType();
+  }
+
+  ngOnDestroy(): void {
+    this.leaveTypeSub?.unsubscribe();
+  }
+
+  private updateRemarksValidator(leaveTypeValue: any): void {
+    const remarksCtrl = this.leaveEntryFromGroup?.get('remarks');
+    if (!remarksCtrl) return;
+
+    const label = leaveTypeValue === null || leaveTypeValue === undefined || leaveTypeValue === ''
+      ? ''
+      : String(this.getleaveTypeById(leaveTypeValue) || '').trim().toLowerCase();
+    const isAnnualLeave = /\ban+ual\b/.test(label);
+
+    this.isRemarksRequired = !isAnnualLeave;
+    if (isAnnualLeave) {
+      remarksCtrl.clearValidators();
+    } else {
+      remarksCtrl.setValidators([Validators.required]);
+    }
+    remarksCtrl.updateValueAndValidity({ emitEvent: false });
   }
   submit() {
     if (this.leaveEntryFromGroup.invalid) {
@@ -160,6 +188,7 @@ GetAlLeaveRequest() {
         label: kl.leaveType,
         value: kl.leaveTypeId,
       }));
+      this.updateRemarksValidator(this.leaveEntryFromGroup?.get('leaveType')?.value);
 
     })
 

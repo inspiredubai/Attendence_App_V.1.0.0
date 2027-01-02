@@ -71,21 +71,25 @@
 
     <!-- Reason Textarea -->
     <section class="apply-section">
-      <label class="apply-section-label" for="leave-remarks">REASON <span class="apply-req">*</span></label>
+      <label class="apply-section-label" for="leave-remarks">
+        REASON
+        <span class="apply-req" *ngIf="isRemarksRequired">*</span>
+        <span *ngIf="!isRemarksRequired" style="text-transform: none; font-weight: 500; opacity: 0.75;">(Optional)</span>
+      </label>
       <div class="apply-textarea-card"
-        [class.is-invalid]="leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
+        [class.is-invalid]="isRemarksRequired && leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
         <textarea
           id="leave-remarks"
           formControlName="remarks"
           rows="4"
           maxlength="200"
           class="apply-textarea"
-          placeholder="Tell your approvers why you need this leave"
+          [placeholder]="isRemarksRequired ? 'Tell your approvers why you need this leave' : 'Optional for annual leave'"
         ></textarea>
       </div>
       <div class="apply-meta-row">
         <span class="apply-error"
-          *ngIf="leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
+          *ngIf="isRemarksRequired && leaveEntryFromGroup.get('remarks')?.invalid && leaveEntryFromGroup.get('remarks')?.touched">
           <ion-icon name="alert-circle-outline"></ion-icon>
           <span>Reason is required.</span>
         </span>
