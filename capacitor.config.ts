@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     androidScheme:'http',
     cleartext:true,
     allowNavigation:[
-      'http://194.233.95.37:8032/api/*'
+      'http://194.233.95.37:8011/api/*'
     ]
   }
   
